@@ -23,14 +23,16 @@ export default function ThemeToggle() {
   }, [isDark])
 
   return (
-    <div className="flex items-center gap-2">
-      <Sun aria-hidden="true" className="size-4" />
-      <Switch
-        aria-label="Toggle dark mode"
-        checked={isDark}
-        onCheckedChange={setIsDark}
-      />
-      <Moon aria-hidden="true" className="size-4" />
-    </div>
+    <Switch
+      aria-label="Toggle dark mode"
+      checked={isDark}
+      onCheckedChange={setIsDark}
+    >
+      {isDark ? (
+        <Moon aria-hidden="true" className="size-3 text-foreground" />
+      ) : (
+        <Sun aria-hidden="true" className="size-3 text-primary" />
+      )}
+    </Switch>
   )
 }
