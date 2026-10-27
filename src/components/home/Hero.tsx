@@ -81,7 +81,9 @@ export default function Hero() {
             className="w-full shrink-0 px-6 pb-16 pt-8 sm:px-8 lg:px-12 lg:py-14"
           >
             <div className="mx-auto grid max-w-6xl items-center gap-12 lg:grid-cols-[0.95fr_1.05fr] lg:gap-20">
-              <div className="order-2 max-w-xl lg:order-1">
+              <div
+                className={`${index === 0 ? "order-1" : "order-2"} max-w-xl lg:order-1`}
+              >
                 <p className="mb-5 text-sm font-semibold uppercase tracking-[0.22em] text-[#9E3722]">
                   {slide.eyebrow}
                 </p>
@@ -107,7 +109,9 @@ export default function Hero() {
                 </div>
               </div>
 
-              <div className="relative order-1 min-h-[28rem] sm:min-h-[36rem] lg:order-2 lg:min-h-[40rem]">
+              <div
+                className={`relative ${index === 0 ? "order-2" : "order-1"} min-h-[28rem] sm:min-h-[36rem] lg:order-2 lg:min-h-[40rem]`}
+              >
                 <div className="absolute inset-0 grid place-items-center bg-[#C9BFB0] text-center text-sm font-medium uppercase tracking-[0.18em] text-[#11171F]/65 dark:bg-[#29313B] dark:text-[#EBE9E1]/65">
                   <span>
                     {slide.imageLabel}
