@@ -1,16 +1,22 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
-import { BrowserRouter } from 'react-router'
+import { BrowserRouter, Route, Routes } from 'react-router'
 import './index.css'
 import Header from './components/Header'
 import Home from './pages/Home'
+import Books from './pages/Books'
+import BookDetail from './pages/BookDetail'
 
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <BrowserRouter>
       <Header/>
-      <Home />
+      <Routes>
+        <Route path="/" element={<Home />} />
+        <Route path="/get-the-books" element={<Books />} />
+        <Route path="/books/:slug" element={<BookDetail />} />
+      </Routes>
     </BrowserRouter>
   </StrictMode>,
 )
