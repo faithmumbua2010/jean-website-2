@@ -29,12 +29,12 @@ export default function Header() {
           >
             About
           </a>
-          <a
-            href="/#books"
+          <Link
+            to="/get-the-books"
             className="rounded px-3 py-2 text-foreground transition-colors  hover:text-[#9E3722]"
           >
             Books
-          </a>
+          </Link>
           <Link
             to="/reviews"
             className="rounded px-3 py-2 text-foreground transition-colors  hover:text-[#9E3722]"
@@ -77,9 +77,9 @@ export default function Header() {
             <a href="/#about" onClick={closeMenu} className="rounded px-3 py-3 text-foreground hover:bg-input">
               About
             </a>
-            <a href="/#books" onClick={closeMenu} className="rounded px-3 py-3 text-foreground hover:bg-input">
+            <Link to="/get-the-books" onClick={closeMenu} className="rounded px-3 py-3 text-foreground hover:bg-input">
               Books
-            </a>
+            </Link>
             <Link to="/reviews" onClick={closeMenu} className="rounded px-3 py-3 text-foreground hover:bg-input">
               Reviews
             </Link>
