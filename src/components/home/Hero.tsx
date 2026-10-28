@@ -13,21 +13,19 @@ const slides = [
     secondaryLabel: "Meet the author",
     secondaryTo: "/#about",
     imageLabel: "Author portrait",
-    detailLabel: "Book cover",
     quote: "Every story begins with a moment worth remembering.",
   },
   {
-    eyebrow: "Featured book 01",
-    title: "Book One",
+    title: "The Boy Who Refused to Die",
     description:
-      "A placeholder for the story, release information, and a short invitation for readers to discover your first book.",
-    primaryLabel: "Discover Book One",
+      "Some battles are fought in silence. Some journeys demand everything. And some souls refuse to give up, no matter how dark the road becomes. The Boy Who Refused to Die is a powerful, thought-provoking title that evokes a story of survival, resilience, and the determination to keep moving forward when life seems impossible",
+    primaryLabel: "Get if from Amazon",
     primaryTo: "/get-the-books",
     secondaryLabel: "Read more",
     secondaryTo: "/#books",
     imageLabel: "Book One cover",
-    detailLabel: "Book One artwork",
-    quote: "Add a short review, quote, or release date here.",
+    imageSrc: "/images/Sunset Road_ The Boy Who Refused to Die.png",
+   
   },
   {
     eyebrow: "Featured book 02",
@@ -39,7 +37,6 @@ const slides = [
     secondaryLabel: "Read more",
     secondaryTo: "/#books",
     imageLabel: "Book Two cover",
-    detailLabel: "Book Two artwork",
     quote: "Add a short review, quote, or release date here.",
   },
 ];
@@ -112,16 +109,21 @@ export default function Hero() {
               <div
                 className={`relative ${index === 0 ? "order-2" : "order-1"} min-h-[28rem] sm:min-h-[36rem] lg:order-2 lg:min-h-[40rem]`}
               >
-                <div className="absolute inset-0 grid place-items-center bg-[#C9BFB0] text-center text-sm font-medium uppercase tracking-[0.18em] text-[#11171F]/65 dark:bg-[#29313B] dark:text-[#EBE9E1]/65">
-                  <span>
-                    {slide.imageLabel}
-                    <br />
-                    image placeholder
-                  </span>
-                </div>
-                <div className="absolute -bottom-7 -left-3 grid h-44 w-28 place-items-center border-4 border-background bg-[#9E3722] px-3 text-center text-xs font-semibold uppercase tracking-[0.16em] text-white shadow-xl sm:-left-8 sm:h-56 sm:w-36">
-                  <span>{slide.detailLabel}</span>
-                </div>
+                {slide.imageSrc ? (
+                  <img
+                    src={slide.imageSrc}
+                    alt={slide.imageLabel}
+                    className="absolute inset-0 h-full w-full object-cover"
+                  />
+                ) : (
+                  <div className="absolute inset-0 grid place-items-center bg-[#C9BFB0] text-center text-sm font-medium uppercase tracking-[0.18em] text-[#11171F]/65 dark:bg-[#29313B] dark:text-[#EBE9E1]/65">
+                    <span>
+                      {slide.imageLabel}
+                      <br />
+                      image placeholder
+                    </span>
+                  </div>
+                )}
                 <p className="absolute bottom-5 right-5 max-w-48 text-right text-sm italic text-[#11171F]/70 dark:text-[#EBE9E1]/70">
                   &ldquo;{slide.quote}&rdquo;
                 </p>
