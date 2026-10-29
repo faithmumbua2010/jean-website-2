@@ -7,6 +7,8 @@ import Home from './pages/Home'
 import Books from './pages/Books'
 import BookDetail from './pages/BookDetail'
 import Reviews from './pages/Reviews'
+import PrivacyPolicy from './pages/PrivacyPolicy'
+import Footer from './components/Footer'
 
 
 createRoot(document.getElementById('root')!).render(
@@ -18,7 +20,9 @@ createRoot(document.getElementById('root')!).render(
         <Route path="/get-the-books" element={<Books />} />
         <Route path="/books/:slug" element={<BookDetail />} />
         <Route path="/reviews" element={<Reviews />} />
+        <Route path="/privacy-policy" element={<PrivacyPolicy />} />
       </Routes>
+      <Footer />
     </BrowserRouter>
   </StrictMode>,
 )
