@@ -25,25 +25,20 @@ export default function BookDetail() {
           All books
         </Link>
 
-        <div className="mt-12 grid items-center gap-14 lg:grid-cols-[0.8fr_1.2fr] lg:gap-24">
-          <div className="mx-auto w-full max-w-sm overflow-hidden bg-[#c9bfb0] shadow-[12px_14px_0_#9e3722]">
-            {book.cover ? (
-              <img src={book.cover} alt={`${book.title} book cover`} className="aspect-[3/4] h-full w-full object-cover" />
-            ) : (
-              <div className="flex aspect-[3/4] flex-col justify-between bg-[#28313b] p-8 text-[#ebe9e1]">
-                <span className="text-xs font-semibold uppercase tracking-[0.2em] text-[#e58a73]">Jean D'amour</span>
-                <span className="font-serif text-5xl leading-none">{book.title}</span>
-                <span className="text-xs uppercase tracking-[0.18em] text-[#ebe9e1]/65">Coming soon</span>
-              </div>
-            )}
+        <div className="mt-12 grid items-start gap-8 lg:grid-cols-[0.95fr_1.05fr] lg:gap-12">
+          <div className="mx-auto w-full max-w-md overflow-hidden shadow-[0_16px_30px_rgba(0,0,0,0.18)] transition-transform duration-300 hover:-translate-y-2 lg:mx-0">
+            <img src={book.cover} alt={`${book.title} book cover`} className="aspect-[3/4] h-full w-full object-cover" />
           </div>
 
           <div className="max-w-xl">
-            <p className="text-sm font-semibold uppercase tracking-[0.22em] text-[#9e3722]">Now available</p>
-            <h1 className="mt-5 font-serif text-5xl leading-[0.95] tracking-tight sm:text-6xl">{book.title}</h1>
-            <p className="mt-4 font-serif text-2xl italic text-foreground/65">{book.subtitle}</p>
-            <div className="mt-9 border-l-2 border-[#9e3722] pl-6 text-lg leading-8 text-foreground/75">
-              <p>{book.synopsis}</p>
+            <h1 className="font-serif text-5xl leading-[0.95] tracking-tight sm:text-6xl">{book.title}</h1>
+            {book.subtitle ? (
+              <p className="mt-4 font-serif text-2xl italic text-foreground/65">{book.subtitle}</p>
+            ) : null}
+            <div className="mt-9 space-y-5 text-lg leading-8 text-foreground/75">
+              {book.synopsis.map((paragraph) => (
+                <p key={paragraph}>{paragraph}</p>
+              ))}
             </div>
             <a href={book.amazonUrl} target="_blank" rel="noreferrer" className="mt-10 inline-flex items-center gap-2 rounded-full bg-[#9e3722] px-6 py-3 text-sm font-bold text-white transition-transform hover:-translate-y-0.5">
               Find it on Amazon
