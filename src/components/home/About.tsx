@@ -45,36 +45,79 @@ export default function About() {
   return (
     <section
       id="about"
-      className="overflow-hidden bg-[linear-gradient(180deg,#e5d8ca_0%,#d8c7b6_52%,#c9a98f_100%)] px-6 py-20 text-[#11171f] transition-colors sm:px-8 sm:py-24 lg:px-12 lg:py-28 dark:bg-[#29313b] dark:bg-none dark:text-[#ebe9e1]"
+      className="overflow-hidden bg-white px-6 py-20 text-[#11171f] transition-colors sm:px-8 sm:py-24 lg:px-12 lg:py-28 dark:bg-[#11171f] dark:text-[#ebe9e1]"
     >
-      <div className="mx-auto grid max-w-6xl items-center gap-14 lg:grid-cols-[0.9fr_1.1fr] lg:gap-24">
-        <div className="relative mx-auto w-full max-w-md lg:mx-0">
-          <div className="absolute -left-5 -top-5 h-full w-full border border-[#9e3722]/65 sm:-left-7 sm:-top-7" />
-          <div className="relative aspect-[4/5] overflow-hidden bg-[#c9bfb0]">
+      <div className="mx-auto grid max-w-5xl items-start gap-10 sm:gap-14 lg:grid-cols-[0.85fr_1.15fr] lg:gap-16">
+        <div className="mx-auto w-full max-w-sm lg:mx-0">
+          <div className="aspect-[3/4] overflow-hidden bg-[#05a9ed]">
             <img
-              src="/images/jean-damour-author.png"
+              src="/images/about.jpeg"
               alt="Jean D'amour, author"
               className="h-full w-full object-cover"
             />
           </div>
         </div>
 
-        <div className="max-w-xl pt-5 lg:pt-0">
-          <p className="text-sm font-semibold uppercase tracking-[0.22em] text-[#9e3722] dark:text-[#e58a73]">
+        <div className="max-w-2xl lg:pt-0">
+          <h2 className="font-serif text-4xl font-semibold tracking-tight sm:text-5xl">
+            About Me
+          </h2>
+          <p className="mt-3 text-sm font-semibold uppercase tracking-[0.22em] text-[#243858] dark:text-[#e58a73]">
             Meet the author
           </p>
-          <h2 className="mt-5 font-serif text-5xl leading-[0.98] tracking-tight sm:text-6xl">
-            Stories written for the heart to keep.
-          </h2>
-          <div className="mt-8 space-y-5 text-lg leading-8 text-[#11171f]/75 dark:text-[#ebe9e1]/75">
+
+          <div className="mt-5 space-y-4 text-base leading-7 text-[#11171f]/75 dark:text-[#ebe9e1]/75">
             <p>
-              Jean D&apos;amour writes intimate, richly felt stories about love,
-              memory, and the quiet moments that shape who we become.
+              Jean D&apos;amour Ruvahafi is a Burundian-Canadian author born in
+              Rwanda, whose life and literary voice have been shaped by
+              displacement, resilience, and the enduring human search for
+              belonging. Having spent much of his early life as a refugee before
+              eventually making Canada his home, he writes with a deep
+              appreciation for the stories history often overlooks and the
+              extraordinary courage found in ordinary lives.
             </p>
             <p>
-              With a tender eye for the everyday, her work invites readers to
-              pause, reflect, and find a little more of themselves on every
-              page.
+              He is the author of two books, <b>The Boy Who Refused to Die</b>{" "}
+              and <b>The Unburied Dreams of Belonging: Where the Earth Refused
+              Our Roots</b>, deeply personal works connected by family,
+              displacement, hope, and the relentless pursuit of a place to call
+              home.
+            </p>
+            <p>
+              In <em>The Boy Who Refused to Die</em>, Jean D&apos;amour recounts
+              his journey from a childhood marked by uncertainty and life in
+              refugee camps to pursuing higher education in Canada—a dream that
+              once seemed impossible. It is a story of determination, survival,
+              and the stubborn belief that one&apos;s circumstances do not have
+              to determine one&apos;s destiny.
+            </p>
+            <p>
+              His second book turns toward the life of the woman whose
+              sacrifices made his own journey possible. Through his
+              mother&apos;s experiences of loss, motherhood, and an unending
+              search for home, he explores the quiet strength of those who
+              carry entire families through circumstances the world may never
+              fully understand.
+            </p>
+            <p>
+              Together, the two books tell interconnected stories across
+              generations: one of a son searching for a future, and another of
+              a mother who spent her life trying to give her children one.
+            </p>
+            <p>
+              Beyond his literary pursuits, Jean D&apos;amour is a Health
+              Sciences student at Wilfrid Laurier University in Ontario,
+              Canada. His passion for writing is rooted in a desire to preserve
+              overlooked histories, amplify unheard voices, and explore the
+              complexities of human experience through storytelling.
+            </p>
+            <p>
+              Through his work, he hopes to inspire those facing seemingly
+              insurmountable challenges and encourage readers to look beyond
+              the stories that make headlines, recognizing the countless
+              lives, sacrifices, and dreams that quietly shape our world. He
+              believes the greatest stories are not always those the world
+              celebrates, but those the world nearly forgets.
             </p>
           </div>
           <Link
