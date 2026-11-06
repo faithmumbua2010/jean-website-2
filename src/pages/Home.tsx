@@ -1,10 +1,14 @@
 import About from "@/components/home/About";
 import Hero from "@/components/home/Hero";
 
-export default function Home() {
+type HomeProps = {
+  onHeroSlideChange: (index: number) => void;
+};
+
+export default function Home({ onHeroSlideChange }: HomeProps) {
   return (
     <main>
-      <Hero />
+      <Hero onSlideChange={onHeroSlideChange} />
       <About />
     </main>
   );
