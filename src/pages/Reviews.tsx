@@ -6,49 +6,49 @@ const reviews = [
     id: "review-1",
     quote: "An approved reader quote about the book will appear here.",
     reader: "Reader review",
-    book: "Sunset Road",
+    book: "The Boy Who Refused to Die",
   },
   {
     id: "review-2",
     quote: "An approved reader quote about the book will appear here.",
     reader: "Reader review",
-    book: "Sunset Road",
+    book: "The Boy Who Refused to Die",
   },
   {
     id: "review-3",
     quote: "An approved reader quote about the book will appear here.",
     reader: "Reader review",
-    book: "Sunset Road",
+    book: "The Boy Who Refused to Die",
   },
   {
     id: "review-4",
     quote: "An approved reader quote about the book will appear here.",
     reader: "Reader review",
-    book: "Sunset Road",
+    book: "The Boy Who Refused to Die",
   },
   {
     id: "review-5",
     quote: "An approved reader quote about the book will appear here.",
     reader: "Reader review",
-    book: "Sunset Road",
+    book: "The Boy Who Refused to Die",
   },
   {
     id: "review-6",
     quote: "An approved reader quote about the book will appear here.",
     reader: "Reader review",
-    book: "Sunset Road",
+    book: "The Boy Who Refused to Die",
   },
   {
     id: "review-7",
     quote: "An approved reader quote about the book will appear here.",
     reader: "Reader review",
-    book: "Sunset Road",
+    book: "The Boy Who Refused to Die",
   },
   {
     id: "review-8",
     quote: "An approved reader quote about the book will appear here.",
     reader: "Reader review",
-    book: "Sunset Road",
+    book: "The Boy Who Refused to Die",
   },
 ];
 
@@ -64,7 +64,7 @@ export default function Reviews() {
             Stories that stay with you.
           </h1>
           <p className="mx-auto mt-4 max-w-xl text-sm leading-6 text-foreground/65 sm:text-base">
-            Reader reviews of <em>Sunset Road: The Boy Who Refused to Die</em> will be shared here.
+            Reader reviews of <em>The Boy Who Refused to Die</em> will be shared here.
           </p>
         </header>
 
@@ -95,10 +95,10 @@ export default function Reviews() {
           <p className="text-sm text-foreground/60">
             Have you read the book?{" "}
             <Link
-              to="/books/sunset-road"
+              to="/books/the-boy-who-refused-to-die"
               className="font-semibold text-[#9e3722] underline decoration-[#9e3722]/40 underline-offset-4 transition-colors hover:text-[#762716] dark:text-[#f0a08a] dark:decoration-[#f0a08a]/50 dark:hover:text-[#ffc0ad]"
             >
-              Explore Sunset Road
+              Explore the book
             </Link>
           </p>
         </footer>
