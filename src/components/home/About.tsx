@@ -68,56 +68,24 @@ export default function About() {
 
           <div className="mt-5 space-y-4 text-base leading-7 text-[#11171f]/75 dark:text-[#ebe9e1]/75">
             <p>
-              Jean D&apos;amour Ruvahafi is a Burundian-Canadian author born in
-              Rwanda, whose life and literary voice have been shaped by
-              displacement, resilience, and the enduring human search for
-              belonging. Having spent much of his early life as a refugee before
-              eventually making Canada his home, he writes with a deep
-              appreciation for the stories history often overlooks and the
-              extraordinary courage found in ordinary lives.
+              <strong>Jean D&rsquo;amour Ruvahafi</strong> is a
+              Burundian-Canadian author, born in Rwanda, whose writing is shaped
+              by displacement, resilience, and the search for belonging. After
+              a childhood spent largely in refugee camps, he made Canada his
+              home and is now a Health Sciences student at Wilfrid Laurier
+              University in Ontario.
             </p>
             <p>
-              He is the author of two books, <b>The Boy Who Refused to Die</b>{" "}
-              and <b>The Unburied Dreams of Belonging: Where the Earth Refused
-              Our Roots</b>, deeply personal works connected by family,
-              displacement, hope, and the relentless pursuit of a place to call
-              home.
+              He has written two interconnected books. <em>The Boy Who Refused
+              to Die</em> tells of his journey from refugee camps to higher
+              education in Canada. <em>The Unburied Dreams of Belonging: Where
+              the Earth Refused Our Roots</em> turns to his mother, whose
+              sacrifices and search for home made his journey possible.
             </p>
             <p>
-              In <em>The Boy Who Refused to Die</em>, Jean D&apos;amour recounts
-              his journey from a childhood marked by uncertainty and life in
-              refugee camps to pursuing higher education in Canada—a dream that
-              once seemed impossible. It is a story of determination, survival,
-              and the stubborn belief that one&apos;s circumstances do not have
-              to determine one&apos;s destiny.
-            </p>
-            <p>
-              His second book turns toward the life of the woman whose
-              sacrifices made his own journey possible. Through his
-              mother&apos;s experiences of loss, motherhood, and an unending
-              search for home, he explores the quiet strength of those who
-              carry entire families through circumstances the world may never
-              fully understand.
-            </p>
-            <p>
-              Together, the two books tell interconnected stories across
-              generations: one of a son searching for a future, and another of
-              a mother who spent her life trying to give her children one.
-            </p>
-            <p>
-              Beyond his literary pursuits, Jean D&apos;amour is a Health
-              Sciences student at Wilfrid Laurier University in Ontario,
-              Canada. His passion for writing is rooted in a desire to preserve
-              overlooked histories, amplify unheard voices, and explore the
-              complexities of human experience through storytelling.
-            </p>
-            <p>
-              Through his work, he hopes to inspire those facing seemingly
-              insurmountable challenges and encourage readers to look beyond
-              the stories that make headlines, recognizing the countless
-              lives, sacrifices, and dreams that quietly shape our world. He
-              believes the greatest stories are not always those the world
-              celebrates, but those the world nearly forgets.
+              Through his work, he preserves overlooked histories and amplifies
+              unheard voices, believing the greatest stories are often those
+              the world nearly forgot.
             </p>
           </div>
           <Link
