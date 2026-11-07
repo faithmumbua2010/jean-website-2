@@ -58,7 +58,7 @@ export default function Footer() {
               <li><Link to="/" className="text-[#ebe9e1]/75 transition-colors hover:text-[#e58a73]">Home</Link></li>
               <li><Link to="/get-the-books" className="text-[#ebe9e1]/75 transition-colors hover:text-[#e58a73]">Books</Link></li>
               <li><Link to="/reviews" className="text-[#ebe9e1]/75 transition-colors hover:text-[#e58a73]">Reviews</Link></li>
-              <li><Link to="/#about" className="text-[#ebe9e1]/75 transition-colors hover:text-[#e58a73]">About the author</Link></li>
+              <li><Link to="/about" className="text-[#ebe9e1]/75 transition-colors hover:text-[#e58a73]">About the author</Link></li>
             </ul>
           </nav>
 
