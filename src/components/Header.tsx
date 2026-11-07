@@ -3,14 +3,10 @@ import { Link, useLocation } from "react-router"
 import { Menu, X } from "lucide-react"
 import ThemeToggle from "@/components/ThemeToggle"
 
-type HeaderProps = {
-  isFirstHeroSlide: boolean;
-}
-
-export default function Header({ isFirstHeroSlide }: HeaderProps) {
+export default function Header() {
   const [isMenuOpen, setIsMenuOpen] = useState(false)
   const isHomePage = useLocation().pathname === "/"
-  const isHeroOverlay = isHomePage && isFirstHeroSlide
+  const isHeroOverlay = isHomePage
   const closeMenu = () => setIsMenuOpen(false)
 
   return (
@@ -43,14 +39,14 @@ export default function Header({ isFirstHeroSlide }: HeaderProps) {
           >
             Home
           </Link>
-          <a
-            href="/#about"
+          <Link
+            to="/about"
             className={`rounded px-3 py-2 transition-colors hover:text-[#9E3722] ${
               isHeroOverlay ? "text-white" : "text-foreground"
             }`}
           >
             About
-          </a>
+          </Link>
           <Link
             to="/get-the-books"
             className={`rounded px-3 py-2 transition-colors hover:text-[#9E3722] ${
@@ -114,15 +110,15 @@ export default function Header({ isFirstHeroSlide }: HeaderProps) {
             >
               Home
             </Link>
-            <a
-              href="/#about"
+            <Link
+              to="/about"
               onClick={closeMenu}
               className={`rounded px-3 py-3 hover:bg-input ${
                 isHeroOverlay ? "text-white hover:bg-white/10" : "text-foreground"
               }`}
             >
               About
-            </a>
+            </Link>
             <Link
               to="/get-the-books"
               onClick={closeMenu}
