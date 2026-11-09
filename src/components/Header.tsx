@@ -1,7 +1,6 @@
 import { useState } from "react"
 import { Link, useLocation } from "react-router"
 import { Menu, X } from "lucide-react"
-import ThemeToggle from "@/components/ThemeToggle"
 
 export default function Header() {
   const [isMenuOpen, setIsMenuOpen] = useState(false)
@@ -66,7 +65,6 @@ export default function Header() {
         </div>
 
         <div className="hidden items-center gap-4 lg:flex">
-          <ThemeToggle />
           <Link
             to="/get-the-books"
             className="rounded-full bg-[#9E3722] px-5 py-3 text-white"
@@ -137,14 +135,6 @@ export default function Header() {
             >
               Reviews
             </Link>
-            <div
-              className={`flex items-center justify-between px-3 py-3 ${
-                isHeroOverlay ? "text-white" : "text-foreground"
-              }`}
-            >
-              <span>Theme</span>
-              <ThemeToggle />
-            </div>
             <Link
               to="/get-the-books"
               onClick={closeMenu}
