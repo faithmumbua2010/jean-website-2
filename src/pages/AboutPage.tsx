@@ -43,7 +43,7 @@ const socialLinks = [
 
 export default function AboutPage() {
   return (
-    <main className="bg-white px-6 py-20 text-[#11171f] transition-colors sm:px-8 sm:py-24 lg:px-12 lg:py-28 dark:bg-[#11171f] dark:text-[#ebe9e1]">
+    <main className="bg-white px-6 py-20 text-[#11171f] transition-colors sm:px-8 sm:py-24 lg:px-12 lg:py-28">
       <section className="mx-auto grid max-w-5xl items-start gap-10 sm:gap-14 lg:grid-cols-[0.85fr_1.15fr] lg:gap-16">
         <div className="mx-auto w-full max-w-sm lg:mx-0">
           <div className="aspect-[3/4] overflow-hidden bg-[#05a9ed]">
@@ -59,11 +59,11 @@ export default function AboutPage() {
           <h1 className="font-serif text-4xl font-semibold tracking-tight sm:text-5xl">
             About Me
           </h1>
-          <p className="mt-3 text-sm font-semibold uppercase tracking-[0.22em] text-[#243858] dark:text-[#e58a73]">
+          <p className="mt-3 text-sm font-semibold uppercase tracking-[0.22em] text-[#243858]">
             Meet the author
           </p>
 
-          <div className="mt-5 space-y-4 text-base leading-7 text-[#11171f]/75 dark:text-[#ebe9e1]/75">
+          <div className="mt-5 space-y-4 text-base leading-7 text-[#11171f]/75">
             <p>
               <strong>Jean D&rsquo;amour Ruvahafi</strong> is a
               Burundian-Canadian author, born in Rwanda, whose writing is shaped
@@ -88,13 +88,13 @@ export default function AboutPage() {
 
           <Link
             to="/reviews"
-            className="mt-9 inline-flex items-center gap-2 border-b-2 border-[#9e3722] pb-1 text-sm font-bold uppercase tracking-[0.12em] text-[#11171f] transition-colors hover:text-[#9e3722] dark:text-[#ebe9e1] dark:hover:text-[#e58a73]"
+            className="mt-9 inline-flex items-center gap-2 border-b-2 border-[#9e3722] pb-1 text-sm font-bold uppercase tracking-[0.12em] text-[#11171f] transition-colors hover:text-[#9e3722]"
           >
             Read what readers say
             <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
           </Link>
           <div className="mt-8 flex items-center gap-3">
-            <span className="mr-1 text-xs font-bold uppercase tracking-[0.16em] text-[#11171f]/55 dark:text-[#ebe9e1]/55">
+            <span className="mr-1 text-xs font-bold uppercase tracking-[0.16em] text-[#11171f]/55">
               Follow
             </span>
             {socialLinks.map(({ label, href, icon: Icon }) => (
@@ -104,7 +104,7 @@ export default function AboutPage() {
                 aria-label={label}
                 target={href.startsWith("http") ? "_blank" : undefined}
                 rel={href.startsWith("http") ? "noreferrer" : undefined}
-                className="grid size-10 place-items-center rounded-full border border-[#11171f]/25 text-[#11171f] transition-colors hover:border-[#9e3722] hover:bg-[#9e3722] hover:text-white dark:border-[#ebe9e1]/30 dark:text-[#ebe9e1] dark:hover:border-[#e58a73] dark:hover:bg-[#e58a73]"
+                className="grid size-10 place-items-center rounded-full border border-[#11171f]/25 text-[#11171f] transition-colors hover:border-[#9e3722] hover:bg-[#9e3722] hover:text-white"
               >
                 <Icon className="h-[18px] w-[18px]" aria-hidden="true" />
               </a>
