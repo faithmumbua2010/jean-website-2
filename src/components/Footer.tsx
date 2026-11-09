@@ -30,31 +30,31 @@ const socialLinks = [
 
 export default function Footer() {
   return (
-    <footer className="relative isolate overflow-hidden bg-gradient-to-br from-[#e0d3f0] via-[#cdbbe3] to-[#e9dff2] px-6 py-12 text-[#11171f] sm:px-8 sm:py-14 lg:px-12 dark:from-[#392d4b] dark:via-[#30233f] dark:to-[#45324f]">
+    <footer className="relative isolate overflow-hidden bg-gradient-to-br from-[#e0d3f0] via-[#cdbbe3] to-[#e9dff2] px-6 py-12 text-[#11171f] sm:px-8 sm:py-14 lg:px-12">
       <div aria-hidden="true" className="pointer-events-none absolute -left-24 -top-28 size-80 rounded-full bg-[#a88bc9]/35 blur-3xl" />
       <div aria-hidden="true" className="pointer-events-none absolute -bottom-36 -right-20 size-96 rounded-full bg-[#b39acb]/45 blur-3xl" />
-      <div className="relative mx-auto max-w-6xl rounded-3xl bg-[#e7f2ef]/95 px-6 py-8 shadow-[0_24px_70px_rgba(47,32,63,0.16)] sm:px-10 sm:py-10 dark:bg-[#17231f]/95 dark:text-[#ebe9e1]">
+      <div className="relative mx-auto max-w-6xl rounded-3xl bg-[#e7f2ef]/95 px-6 py-8 shadow-[0_24px_70px_rgba(47,32,63,0.16)] sm:px-10 sm:py-10">
         <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-[1.4fr_0.8fr_0.8fr] lg:gap-16">
           <div className="max-w-sm">
-            <Link to="/" className="font-serif text-3xl font-bold tracking-tight transition-colors hover:text-[#9e3722] dark:hover:text-[#e58a73] sm:text-4xl">
+            <Link to="/" className="font-serif text-3xl font-bold tracking-tight transition-colors hover:text-[#9e3722] sm:text-4xl">
               Jean D&apos;amour
             </Link>
           </div>
 
           <nav aria-label="Footer navigation">
-            <h2 className="text-xs font-bold uppercase tracking-[0.18em] text-[#11171f]/55 dark:text-[#ebe9e1]/55">
+            <h2 className="text-xs font-bold uppercase tracking-[0.18em] text-[#11171f]/55">
               Explore
             </h2>
             <ul className="mt-4 space-y-3 text-sm">
-              <li><Link to="/" className="text-[#11171f]/80 transition-colors hover:text-[#9e3722] dark:text-[#ebe9e1]/80 dark:hover:text-[#e58a73]">Home</Link></li>
-              <li><Link to="/get-the-books" className="text-[#11171f]/80 transition-colors hover:text-[#9e3722] dark:text-[#ebe9e1]/80 dark:hover:text-[#e58a73]">Books</Link></li>
-              <li><Link to="/reviews" className="text-[#11171f]/80 transition-colors hover:text-[#9e3722] dark:text-[#ebe9e1]/80 dark:hover:text-[#e58a73]">Reviews</Link></li>
-              <li><Link to="/about" className="text-[#11171f]/80 transition-colors hover:text-[#9e3722] dark:text-[#ebe9e1]/80 dark:hover:text-[#e58a73]">About the author</Link></li>
+              <li><Link to="/" className="text-[#11171f]/80 transition-colors hover:text-[#9e3722]">Home</Link></li>
+              <li><Link to="/get-the-books" className="text-[#11171f]/80 transition-colors hover:text-[#9e3722]">Books</Link></li>
+              <li><Link to="/reviews" className="text-[#11171f]/80 transition-colors hover:text-[#9e3722]">Reviews</Link></li>
+              <li><Link to="/about" className="text-[#11171f]/80 transition-colors hover:text-[#9e3722]">About the author</Link></li>
             </ul>
           </nav>
 
           <div>
-            <h2 className="text-xs font-bold uppercase tracking-[0.18em] text-[#11171f]/55 dark:text-[#ebe9e1]/55">
+            <h2 className="text-xs font-bold uppercase tracking-[0.18em] text-[#11171f]/55">
               Connect
             </h2>
             <div className="mt-4 flex gap-3">
@@ -65,7 +65,7 @@ export default function Footer() {
                   target="_blank"
                   rel="noreferrer"
                   aria-label={label}
-                  className="grid size-10 place-items-center rounded-full border border-[#11171f]/20 text-[#11171f]/75 transition-colors hover:border-[#9e3722] hover:bg-[#9e3722] hover:text-white dark:border-[#ebe9e1]/20 dark:text-[#ebe9e1]/75 dark:hover:border-[#e58a73] dark:hover:bg-[#e58a73] dark:hover:text-[#11171f]"
+                  className="grid size-10 place-items-center rounded-full border border-[#11171f]/20 text-[#11171f]/75 transition-colors hover:border-[#9e3722] hover:bg-[#9e3722] hover:text-white"
                 >
                   <Icon aria-hidden="true" className="size-4" />
                 </a>
@@ -74,11 +74,11 @@ export default function Footer() {
           </div>
         </div>
 
-        <div className="mt-10 flex flex-col gap-3 border-t border-[#11171f]/15 pt-5 text-xs text-[#11171f]/60 sm:flex-row sm:items-center sm:justify-between dark:border-[#ebe9e1]/15 dark:text-[#ebe9e1]/60">
+        <div className="mt-10 flex flex-col gap-3 border-t border-[#11171f]/15 pt-5 text-xs text-[#11171f]/60 sm:flex-row sm:items-center sm:justify-between">
           <p>© {new Date().getFullYear()} Jean D&apos;amour. All rights reserved.</p>
           <Link
             to="/privacy-policy"
-            className="w-fit transition-colors hover:text-[#9e3722] dark:hover:text-[#e58a73]"
+            className="w-fit transition-colors hover:text-[#9e3722]"
           >
             Privacy policy
           </Link>
