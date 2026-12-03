@@ -1,6 +1,5 @@
-import { ArrowUpRight, Mail } from "lucide-react";
+import { Mail } from "lucide-react";
 import type { ComponentType, SVGProps } from "react";
-import { Link } from "react-router";
 
 function InstagramIcon(props: SVGProps<SVGSVGElement>) {
   return (
@@ -14,10 +13,8 @@ function InstagramIcon(props: SVGProps<SVGSVGElement>) {
 
 function LinkedInIcon(props: SVGProps<SVGSVGElement>) {
   return (
-    <svg viewBox="0 0 24 24" {...props}>
-      <rect x="2.5" y="2.5" width="19" height="19" rx="2.35" fill="#243858" />
-      <circle cx="8.05" cy="8.15" r="1.42" fill="white" />
-      <path fill="white" d="M6.68 10.38h2.74v7H6.68zM11.05 10.38h2.62v.96c.43-.65 1.18-1.17 2.55-1.17 2.17 0 2.58 1.43 2.58 3.29v3.92h-2.74v-3.48c0-.83-.02-1.9-1.16-1.9-1.16 0-1.34.9-1.34 1.84v3.54h-2.74z" />
+    <svg viewBox="0 0 24 24" fill="currentColor" {...props}>
+      <path d="M6.68 10.38h2.74v7H6.68zM8.05 6.73a1.42 1.42 0 1 1-2.84 0 1.42 1.42 0 0 1 2.84 0ZM11.05 10.38h2.62v.96c.43-.65 1.18-1.17 2.55-1.17 2.17 0 2.58 1.43 2.58 3.29v3.92h-2.74v-3.48c0-.83-.02-1.9-1.16-1.9-1.16 0-1.34.9-1.34 1.84v3.54h-2.74z" />
     </svg>
   );
 }
@@ -86,13 +83,6 @@ export default function AboutPage() {
             </p>
           </div>
 
-          <Link
-            to="/reviews"
-            className="mt-9 inline-flex items-center gap-2 border-b-2 border-[#9e3722] pb-1 text-sm font-bold uppercase tracking-[0.12em] text-[#11171f] transition-colors hover:text-[#9e3722]"
-          >
-            Read what readers say
-            <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
-          </Link>
           <div className="mt-8 flex items-center gap-3">
             <span className="mr-1 text-xs font-bold uppercase tracking-[0.16em] text-[#11171f]/55">
               Follow
