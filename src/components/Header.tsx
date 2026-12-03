@@ -55,12 +55,12 @@ export default function Header() {
             Books
           </Link>
           <Link
-            to="/reviews"
+            to="/blog"
             className={`rounded px-3 py-2 transition-colors hover:text-[#9E3722] ${
               isHeroOverlay ? "text-white" : "text-foreground"
             }`}
           >
-            Reviews
+            Blog
           </Link>
         </div>
 
@@ -127,13 +127,13 @@ export default function Header() {
               Books
             </Link>
             <Link
-              to="/reviews"
+              to="/blog"
               onClick={closeMenu}
               className={`rounded px-3 py-3 hover:bg-input ${
                 isHeroOverlay ? "text-white hover:bg-white/10" : "text-foreground"
               }`}
             >
-              Reviews
+              Blog
             </Link>
             <Link
               to="/get-the-books"
