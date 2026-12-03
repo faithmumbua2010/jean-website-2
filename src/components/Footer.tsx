@@ -13,10 +13,8 @@ function InstagramIcon(props: SVGProps<SVGSVGElement>) {
 
 function LinkedInIcon(props: SVGProps<SVGSVGElement>) {
   return (
-    <svg viewBox="0 0 24 24" {...props}>
-      <rect x="1" y="1" width="22" height="22" rx="3" fill="#0a66c2" />
+    <svg viewBox="0 0 24 24" fill="currentColor" {...props}>
       <path
-        fill="white"
         d="M5.2 9h3v10h-3zM6.7 4.5a1.8 1.8 0 1 1 0 3.6 1.8 1.8 0 0 1 0-3.6ZM10.5 9h2.9v1.4h.1c.4-.8 1.4-1.6 3-1.6 3.2 0 3.8 2.1 3.8 4.8V19h-3v-4.8c0-1.2 0-2.8-1.8-2.8s-2 1.4-2 2.8V19h-3z"
       />
     </svg>
@@ -30,10 +28,11 @@ const socialLinks = [
 
 export default function Footer() {
   return (
-    <footer className="relative isolate overflow-hidden bg-gradient-to-br from-[#e0d3f0] via-[#cdbbe3] to-[#e9dff2] px-6 py-12 text-[#11171f] sm:px-8 sm:py-14 lg:px-12">
-      <div aria-hidden="true" className="pointer-events-none absolute -left-24 -top-28 size-80 rounded-full bg-[#a88bc9]/35 blur-3xl" />
-      <div aria-hidden="true" className="pointer-events-none absolute -bottom-36 -right-20 size-96 rounded-full bg-[#b39acb]/45 blur-3xl" />
-      <div className="relative mx-auto max-w-6xl rounded-3xl bg-[#e7f2ef]/95 px-6 py-8 shadow-[0_24px_70px_rgba(47,32,63,0.16)] sm:px-10 sm:py-10">
+    <footer
+      className="relative isolate overflow-hidden px-6 py-12 text-[#11171f] sm:px-8 sm:py-14 lg:px-12"
+      style={{ backgroundImage: "linear-gradient(180deg, #e7f2ef 0%, #ffffff 100%)" }}
+    >
+      <div className="relative mx-auto max-w-6xl px-6 py-8 sm:px-10 sm:py-10">
         <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-[1.4fr_0.8fr_0.8fr] lg:gap-16">
           <div className="max-w-sm">
             <Link to="/" className="font-serif text-3xl font-bold tracking-tight transition-colors hover:text-[#9e3722] sm:text-4xl">
@@ -48,7 +47,7 @@ export default function Footer() {
             <ul className="mt-4 space-y-3 text-sm">
               <li><Link to="/" className="text-[#11171f]/80 transition-colors hover:text-[#9e3722]">Home</Link></li>
               <li><Link to="/get-the-books" className="text-[#11171f]/80 transition-colors hover:text-[#9e3722]">Books</Link></li>
-              <li><Link to="/reviews" className="text-[#11171f]/80 transition-colors hover:text-[#9e3722]">Reviews</Link></li>
+              <li><Link to="/blog" className="text-[#11171f]/80 transition-colors hover:text-[#9e3722]">Blog</Link></li>
               <li><Link to="/about" className="text-[#11171f]/80 transition-colors hover:text-[#9e3722]">About the author</Link></li>
             </ul>
           </nav>
