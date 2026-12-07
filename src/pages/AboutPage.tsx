@@ -19,22 +19,9 @@ function LinkedInIcon(props: SVGProps<SVGSVGElement>) {
   );
 }
 
-function FacebookIcon(props: SVGProps<SVGSVGElement>) {
-  return (
-    <svg viewBox="0 0 24 24" {...props}>
-      <circle cx="12" cy="12" r="10" fill="#243858" />
-      <path
-        fill="white"
-        d="M13.55 20.9v-7.65h2.57l.39-3h-2.96V8.34c0-.87.24-1.46 1.49-1.46h1.59V4.2c-.27-.04-1.21-.12-2.31-.12-2.29 0-3.86 1.4-3.86 3.96v2.21H7.88v3h2.59v7.65a10.05 10.05 0 0 0 3.08 0Z"
-      />
-    </svg>
-  );
-}
-
 const socialLinks = [
   { label: "Instagram", href: "https://www.instagram.com/jean__janda?lqvp=MWdsajRuZWtwcHhnZg==", icon: InstagramIcon },
   { label: "LinkedIn", href: "https://www.linkedin.com/in/jean-d-amour-m-ruvahafi-6b6567294/", icon: LinkedInIcon },
-  { label: "Facebook", href: "https://facebook.com/", icon: FacebookIcon },
   { label: "Email Jean D'amour", href: "mailto:jeandamour669@gmail.com", icon: Mail },
 ] satisfies { label: string; href: string; icon: ComponentType<SVGProps<SVGSVGElement>> }[];
 
