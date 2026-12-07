@@ -29,8 +29,14 @@ const socialLinks = [
 export default function Footer() {
   return (
     <footer
-      className="relative isolate overflow-hidden px-6 py-12 text-[#11171f] sm:px-8 sm:py-14 lg:px-12"
-      style={{ backgroundImage: "linear-gradient(180deg, #e7f2ef 0%, #ffffff 100%)" }}
+      className="relative isolate overflow-hidden px-6 py-12 text-black sm:px-8 sm:py-14 lg:px-12"
+      style={{
+        backgroundImage:
+          "linear-gradient(180deg, rgba(255, 255, 255, 0.82) 0%, rgba(255, 255, 255, 0.55) 100%), url('/footerSilhoute.jpg')",
+        backgroundPosition: "center, center bottom",
+        backgroundRepeat: "no-repeat",
+        backgroundSize: "100% 100%, 100% auto",
+      }}
     >
       <div className="relative mx-auto max-w-6xl px-6 py-8 sm:px-10 sm:py-10">
         <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-[1.4fr_0.8fr_0.8fr] lg:gap-16">
@@ -41,19 +47,19 @@ export default function Footer() {
           </div>
 
           <nav aria-label="Footer navigation">
-            <h2 className="text-xs font-bold uppercase tracking-[0.18em] text-[#11171f]/55">
+            <h2 className="text-xs font-bold uppercase tracking-[0.18em] text-black">
               Explore
             </h2>
             <ul className="mt-4 space-y-3 text-sm">
-              <li><Link to="/" className="text-[#11171f]/80 transition-colors hover:text-[#9e3722]">Home</Link></li>
-              <li><Link to="/get-the-books" className="text-[#11171f]/80 transition-colors hover:text-[#9e3722]">Books</Link></li>
-              <li><Link to="/blog" className="text-[#11171f]/80 transition-colors hover:text-[#9e3722]">Blog</Link></li>
-              <li><Link to="/about" className="text-[#11171f]/80 transition-colors hover:text-[#9e3722]">About the author</Link></li>
+              <li><Link to="/" className="text-black transition-colors hover:text-[#9e3722]">Home</Link></li>
+              <li><Link to="/get-the-books" className="text-black transition-colors hover:text-[#9e3722]">Books</Link></li>
+              <li><Link to="/blog" className="text-black transition-colors hover:text-[#9e3722]">Blog</Link></li>
+              <li><Link to="/about" className="text-black transition-colors hover:text-[#9e3722]">About the author</Link></li>
             </ul>
           </nav>
 
           <div>
-            <h2 className="text-xs font-bold uppercase tracking-[0.18em] text-[#11171f]/55">
+            <h2 className="text-xs font-bold uppercase tracking-[0.18em] text-black">
               Connect
             </h2>
             <div className="mt-4 flex gap-3">
@@ -64,7 +70,7 @@ export default function Footer() {
                   target="_blank"
                   rel="noreferrer"
                   aria-label={label}
-                  className="grid size-10 place-items-center rounded-full border border-[#11171f]/20 text-[#11171f]/75 transition-colors hover:border-[#9e3722] hover:bg-[#9e3722] hover:text-white"
+                  className="grid size-10 place-items-center rounded-full border border-black/20 text-black transition-colors hover:border-[#9e3722] hover:bg-[#9e3722] hover:text-white"
                 >
                   <Icon aria-hidden="true" className="size-4" />
                 </a>
@@ -73,7 +79,7 @@ export default function Footer() {
           </div>
         </div>
 
-        <div className="mt-10 flex flex-col gap-3 border-t border-[#11171f]/15 pt-5 text-xs text-[#11171f]/60 sm:flex-row sm:items-center sm:justify-between">
+        <div className="mt-10 flex flex-col gap-3 border-t border-black pt-5 text-xs text-black sm:flex-row sm:items-center sm:justify-between">
           <p>© {new Date().getFullYear()} Jean D&apos;amour. All rights reserved.</p>
           <Link
             to="/privacy-policy"
