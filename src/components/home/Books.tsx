@@ -30,10 +30,10 @@ export default function Books() {
       <div className="mx-auto max-w-6xl">
         <div className="flex flex-col items-center gap-10 text-center">
           <div className="max-w-3xl">
-            <p className="text-sm font-semibold uppercase tracking-[0.22em] text-[#9e3722]">
+            <p className={`text-sm font-semibold uppercase tracking-[0.22em] text-[#9e3722]${hasEntered ? " bookshelf-copy-revealed bookshelf-copy-eyebrow" : ""}`}>
               On the bookshelf
             </p>
-            <h2 className={`mt-4 font-serif text-5xl leading-tight tracking-tight sm:text-6xl${hasEntered ? " bookshelf-copy-revealed" : ""}`}>
+            <h2 className={`mt-4 font-serif text-5xl leading-tight tracking-tight sm:text-6xl${hasEntered ? " bookshelf-copy-revealed bookshelf-copy-heading" : ""}`}>
               Stories that carry us home.
             </h2>
             <p className={`mx-auto mt-5 max-w-3xl text-lg leading-8 text-[#11171f]/70 sm:text-xl${hasEntered ? " bookshelf-copy-revealed bookshelf-copy-description" : ""}`}>
