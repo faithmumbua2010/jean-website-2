@@ -27,7 +27,12 @@ body {
 @keyframes bookshelf-copy-reveal {
   from {
     opacity: 0;
-    transform: translateY(14px);
+    transform: translateY(-36px);
+  }
+
+  80% {
+    opacity: 1;
+    transform: translateY(3px);
   }
 
   to {
@@ -37,11 +42,19 @@ body {
 }
 
 .bookshelf-copy-revealed {
-  animation: bookshelf-copy-reveal 700ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: bookshelf-copy-reveal 1100ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.bookshelf-copy-eyebrow {
+  animation-delay: 0ms;
+}
+
+.bookshelf-copy-heading {
+  animation-delay: 160ms;
 }
 
 .bookshelf-copy-description {
-  animation-delay: 120ms;
+  animation-delay: 320ms;
 }
 
 @media (prefers-reduced-motion: reduce) {
