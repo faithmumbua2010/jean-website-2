@@ -33,7 +33,7 @@ function FacebookIcon(props: SVGProps<SVGSVGElement>) {
 
 const socialLinks = [
   { label: "Instagram", href: "https://www.instagram.com/jean__janda?lqvp=MWdsajRuZWtwcHhnZg==", icon: InstagramIcon },
-  { label: "LinkedIn", href: "https://linkedin.com/", icon: LinkedInIcon },
+  { label: "LinkedIn", href: "https://www.linkedin.com/in/jean-d-amour-m-ruvahafi-6b6567294/", icon: LinkedInIcon },
   { label: "Facebook", href: "https://facebook.com/", icon: FacebookIcon },
   { label: "Email Jean D'amour", href: "mailto:jeandamour669@gmail.com", icon: Mail },
 ] satisfies { label: string; href: string; icon: ComponentType<SVGProps<SVGSVGElement>> }[];
