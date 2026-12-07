@@ -35,7 +35,7 @@ const socialLinks = [
   { label: "Instagram", href: "https://www.instagram.com/jean__janda?lqvp=MWdsajRuZWtwcHhnZg==", icon: InstagramIcon },
   { label: "LinkedIn", href: "https://linkedin.com/", icon: LinkedInIcon },
   { label: "Facebook", href: "https://facebook.com/", icon: FacebookIcon },
-  { label: "Email Jean D'amour", href: "mailto:hello@example.com", icon: Mail },
+  { label: "Email Jean D'amour", href: "mailto:jeandamour669@gmail.com", icon: Mail },
 ] satisfies { label: string; href: string; icon: ComponentType<SVGProps<SVGSVGElement>> }[];
 
 export default function AboutPage() {
