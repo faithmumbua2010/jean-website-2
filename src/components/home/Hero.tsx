@@ -30,12 +30,12 @@ export default function Hero() {
             >
               Explore the books
             </Link>
-            <a
-              href="/about"
+            <Link
+              to="/about"
               className="rounded-full border border-white/75 px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-white/15"
             >
               Meet the author
-            </a>
+            </Link>
           </div>
         </div>
       </div>
