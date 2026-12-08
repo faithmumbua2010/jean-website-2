@@ -4,25 +4,30 @@ import { Menu, X } from "lucide-react"
 
 export default function Header() {
   const [isMenuOpen, setIsMenuOpen] = useState(false)
-  const isHomePage = useLocation().pathname === "/"
-  const isHeroOverlay = isHomePage
+  const pathname = useLocation().pathname
+  const isHomePage = pathname === "/"
+  const isBookExcerptPage = pathname.endsWith("/excerpt")
+  const isBookDetailPage = pathname.startsWith("/books/") && !isBookExcerptPage
+  const isDarkPage = isHomePage
   const closeMenu = () => setIsMenuOpen(false)
 
   return (
     <header
       className={`px-6 py-5 transition-colors ${
         isHomePage
-          ? `absolute inset-x-0 top-0 z-20 bg-transparent ${
-              isHeroOverlay ? "text-white" : "text-foreground"
-            }`
-          : "bg-background"
+          ? "absolute inset-x-0 top-0 z-20 bg-transparent text-white"
+          : isBookDetailPage
+            ? "bg-[#c6e0da] text-[#11171f]"
+            : isBookExcerptPage
+              ? "bg-[#f5f0e8] text-[#171615]"
+              : "bg-background"
       }`}
     >
       <nav className="mx-auto flex max-w-6xl items-center justify-between">
         {/* Website name */}
         <Link
           to="/"
-          className={`text-xl font-bold ${isHeroOverlay ? "text-white" : "text-foreground"}`}
+          className={`text-xl font-bold ${isDarkPage ? "text-white" : "text-foreground"}`}
           onClick={closeMenu}
         >
           Jean D'amour
@@ -33,7 +38,7 @@ export default function Header() {
           <Link
             to="/"
             className={`rounded px-3 py-2 transition-colors hover:text-[#9E3722] ${
-              isHeroOverlay ? "text-white" : "text-foreground"
+              isDarkPage ? "text-white" : "text-foreground"
             }`}
           >
             Home
@@ -41,7 +46,7 @@ export default function Header() {
           <Link
             to="/about"
             className={`rounded px-3 py-2 transition-colors hover:text-[#9E3722] ${
-              isHeroOverlay ? "text-white" : "text-foreground"
+              isDarkPage ? "text-white" : "text-foreground"
             }`}
           >
             About
@@ -49,7 +54,7 @@ export default function Header() {
           <Link
             to="/get-the-books"
             className={`rounded px-3 py-2 transition-colors hover:text-[#9E3722] ${
-              isHeroOverlay ? "text-white" : "text-foreground"
+              isDarkPage ? "text-white" : "text-foreground"
             }`}
           >
             Books
@@ -57,7 +62,7 @@ export default function Header() {
           <Link
             to="/blog"
             className={`rounded px-3 py-2 transition-colors hover:text-[#9E3722] ${
-              isHeroOverlay ? "text-white" : "text-foreground"
+              isDarkPage ? "text-white" : "text-foreground"
             }`}
           >
             Blog
@@ -77,7 +82,7 @@ export default function Header() {
           type="button"
           onClick={() => setIsMenuOpen((open) => !open)}
           className={`grid size-10 place-items-center rounded-full border lg:hidden ${
-            isHeroOverlay
+            isDarkPage
               ? "border-white/60 text-white"
               : "border-input text-foreground"
           }`}
@@ -93,7 +98,7 @@ export default function Header() {
         <div
           id="mobile-navigation"
           className={`mx-auto mt-5 max-w-6xl border-t pt-4 lg:hidden ${
-            isHeroOverlay
+            isDarkPage
               ? "border-white/30 bg-[#071b19]/90 text-white backdrop-blur"
               : "border-input"
           }`}
@@ -103,7 +108,7 @@ export default function Header() {
               to="/"
               onClick={closeMenu}
               className={`rounded px-3 py-3 hover:bg-input ${
-                isHeroOverlay ? "text-white hover:bg-white/10" : "text-foreground"
+                isDarkPage ? "text-white hover:bg-white/10" : "text-foreground"
               }`}
             >
               Home
@@ -112,7 +117,7 @@ export default function Header() {
               to="/about"
               onClick={closeMenu}
               className={`rounded px-3 py-3 hover:bg-input ${
-                isHeroOverlay ? "text-white hover:bg-white/10" : "text-foreground"
+                isDarkPage ? "text-white hover:bg-white/10" : "text-foreground"
               }`}
             >
               About
@@ -121,7 +126,7 @@ export default function Header() {
               to="/get-the-books"
               onClick={closeMenu}
               className={`rounded px-3 py-3 hover:bg-input ${
-                isHeroOverlay ? "text-white hover:bg-white/10" : "text-foreground"
+                isDarkPage ? "text-white hover:bg-white/10" : "text-foreground"
               }`}
             >
               Books
@@ -130,7 +135,7 @@ export default function Header() {
               to="/blog"
               onClick={closeMenu}
               className={`rounded px-3 py-3 hover:bg-input ${
-                isHeroOverlay ? "text-white hover:bg-white/10" : "text-foreground"
+                isDarkPage ? "text-white hover:bg-white/10" : "text-foreground"
               }`}
             >
               Blog
