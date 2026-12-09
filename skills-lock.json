@@ -1,0 +1,12 @@
+{
+  "version": 2,
+  "skills": {
+    "mint-threejs-skills": {
+      "source": "mintdotgg/mint-threejs-skills",
+      "commit": "7bf45acef62c91f7e70a9ca46de2ff329727b417",
+      "sourceType": "github",
+      "skillPath": "skills/mint-threejs-skills/SKILL.md",
+      "computedHash": "7426fd414be0e8af6c4dc74ab473d70164ab0c4dd61daf1f71e6cc433578be26"
+    }
+  }
+}
