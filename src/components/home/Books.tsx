@@ -1,11 +1,18 @@
-import { useEffect, useRef, useState } from "react";
-import { ArrowUpRight } from "lucide-react";
-import { Link } from "react-router";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
+import { ArrowLeft, ArrowRight, ArrowUpRight } from "lucide-react";
 import { books } from "@/data/books";
+import type { BookshelfMode } from "@/components/home/bookshelf-engine";
+
+const Bookshelf3D = lazy(() => import("@/components/home/Bookshelf3D"));
 
 export default function Books() {
   const sectionRef = useRef<HTMLElement>(null);
   const [hasEntered, setHasEntered] = useState(false);
+  const [activeIndex, setActiveIndex] = useState(0);
+  const [bookshelfMode, setBookshelfMode] = useState<BookshelfMode>("browse");
+  const [inspectRequest, setInspectRequest] = useState(0);
+  const volumeCount = books.length + 1;
+  const activeBook = books[activeIndex];
 
   useEffect(() => {
     const section = sectionRef.current;
@@ -26,57 +33,144 @@ export default function Books() {
   }, []);
 
   return (
-    <section ref={sectionRef} id="books" className="bg-[#f5f0e8] px-6 py-20 text-[#11171f] sm:px-8 sm:py-24 lg:px-12 lg:py-28">
-      <div className="mx-auto max-w-6xl">
-        <div className="flex flex-col items-center gap-10 text-center">
-          <div className="max-w-3xl">
-            <p className={`text-sm font-semibold uppercase tracking-[0.22em] text-[#9e3722]${hasEntered ? " bookshelf-copy-revealed bookshelf-copy-eyebrow" : ""}`}>
+    <section
+      ref={sectionRef}
+      id="books"
+      className="bg-[#e6e1d7] px-3 py-10 text-[#24231f] sm:px-6 sm:py-14 lg:px-10 lg:py-16"
+    >
+      <div className="bookshelf-frame mx-auto max-w-[1400px]">
+        <header className="bookshelf-topline">
+          <div className="bookshelf-topline__identity">
+            <p className={hasEntered ? "bookshelf-copy-revealed bookshelf-copy-eyebrow" : ""}>
               On the bookshelf
             </p>
-            <h2 className={`mt-4 font-serif text-5xl leading-tight tracking-tight sm:text-6xl${hasEntered ? " bookshelf-copy-revealed bookshelf-copy-heading" : ""}`}>
-              Stories that carry us home.
-            </h2>
-            <p className={`mx-auto mt-5 max-w-3xl text-lg leading-8 text-[#11171f]/70 sm:text-xl${hasEntered ? " bookshelf-copy-revealed bookshelf-copy-description" : ""}`}>
-              Two connected journeys—a son’s determination to build a future
-              and a mother’s sacrifices to make one possible—woven together by
-              displacement, hope, and the search for belonging.
-            </p>
+            <span aria-hidden="true" />
+            <p>Stories that carry us home</p>
           </div>
-          <Link
-            to="/get-the-books"
-            className="group inline-flex w-fit items-center gap-2 border-b-2 border-[#9e3722] pb-1 text-sm font-bold uppercase tracking-[0.12em] transition-colors hover:text-[#9e3722]"
+          <div className="bookshelf-topline__count">
+            <span>{String(volumeCount).padStart(2, "0")} volumes</span>
+            <span>01 continuous shelf</span>
+          </div>
+        </header>
+
+        <div
+          className={`bookshelf-stage${bookshelfMode !== "browse" ? " is-inspecting" : ""}`}
+          role="region"
+          aria-label="Interactive 3D bookshelf. Select a book to inspect it, drag to rotate, or use the arrow keys to browse."
+          tabIndex={0}
+          onKeyDown={(event) => {
+            if (
+              event.target !== event.currentTarget ||
+              bookshelfMode !== "browse"
+            ) {
+              return;
+            }
+            if (event.key === "ArrowLeft") {
+              event.preventDefault();
+              setActiveIndex((index) => Math.max(index - 1, 0));
+            } else if (event.key === "ArrowRight") {
+              event.preventDefault();
+              setActiveIndex((index) => Math.min(index + 1, volumeCount - 1));
+            }
+          }}
+        >
+          <p className="bookshelf-status">
+            <span aria-hidden="true" />
+            {bookshelfMode === "browse"
+              ? "02 titles ready · 01 mystery volume"
+              : "Inspecting volume · rotate and zoom"}
+          </p>
+
+          <div className="bookshelf-caption" aria-live="polite" aria-atomic="true">
+            <div className="bookshelf-caption__content" key={activeIndex}>
+              <p className="bookshelf-caption__index">
+                {String(activeIndex + 1).padStart(2, "0")}
+                <span aria-hidden="true">/</span>
+                {String(volumeCount).padStart(2, "0")}
+              </p>
+              <h2 className={hasEntered ? "bookshelf-copy-revealed bookshelf-copy-heading" : ""}>
+                {activeBook?.title ?? "Coming soon"}
+              </h2>
+              <p className="bookshelf-caption__byline">
+                {activeBook?.author ?? "Volume 03"}
+              </p>
+              {activeBook ? (
+                <button
+                  type="button"
+                  className="bookshelf-inspect"
+                  disabled={bookshelfMode !== "browse"}
+                  onClick={() => setInspectRequest((request) => request + 1)}
+                >
+                  Inspect volume
+                  <ArrowUpRight className="size-4" aria-hidden="true" />
+                </button>
+              ) : (
+                <span className="bookshelf-inspect bookshelf-inspect--soon">
+                  The next chapter awaits
+                </span>
+              )}
+            </div>
+          </div>
+
+          <Suspense
+            fallback={
+              <div className="bookshelf-3d__loading" role="status">
+                Loading the 3D bookshelf...
+              </div>
+            }
           >
-            View all books
-            <ArrowUpRight className="size-4 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" aria-hidden="true" />
-          </Link>
+            <Bookshelf3D
+              books={books}
+              activeIndex={activeIndex}
+              onSelect={setActiveIndex}
+              onModeChange={setBookshelfMode}
+              inspectRequest={inspectRequest}
+            />
+          </Suspense>
+
+          <button
+            type="button"
+            className="bookshelf-arrow bookshelf-arrow--previous"
+            aria-label="Previous volume"
+            disabled={activeIndex === 0 || bookshelfMode !== "browse"}
+            onClick={() => setActiveIndex((index) => Math.max(index - 1, 0))}
+          >
+            <ArrowLeft className="size-5" aria-hidden="true" />
+          </button>
+          <button
+            type="button"
+            className="bookshelf-arrow bookshelf-arrow--next"
+            aria-label="Next volume"
+            disabled={
+              activeIndex === volumeCount - 1 || bookshelfMode !== "browse"
+            }
+            onClick={() => setActiveIndex((index) => Math.min(index + 1, volumeCount - 1))}
+          >
+            <ArrowRight className="size-5" aria-hidden="true" />
+          </button>
+          <div className="bookshelf-shelf" aria-hidden="true" />
         </div>
 
-        <div className="mt-12 grid gap-8 md:grid-cols-2 lg:gap-12">
-          {books.map((book, index) => (
-            <article key={book.slug} className="group grid grid-cols-[7rem_1fr] gap-5 sm:grid-cols-[9rem_1fr] sm:gap-7">
-              <Link to={`/books/${book.slug}`} className="block overflow-hidden shadow-[0_14px_28px_rgba(0,0,0,0.18)]">
-                <img
-                  src={book.cover}
-                  alt={`${book.title} book cover`}
-                  className="aspect-[3/4] h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.04]"
-                />
-              </Link>
-              <div className="flex flex-col items-start">
-                <span className="text-xs font-bold uppercase tracking-[0.18em] text-[#9e3722]">
-                  0{index + 1}
-                </span>
-                <h3 className="mt-3 font-serif text-2xl leading-tight sm:text-3xl">{book.title}</h3>
-                {book.subtitle ? <p className="mt-1 text-sm text-[#11171f]/60">{book.subtitle}</p> : null}
-                <p className="mt-4 text-sm leading-6 text-[#11171f]/70">{book.description}</p>
-                <Link
-                  to={`/books/${book.slug}`}
-                  className="mt-5 inline-flex items-center gap-1.5 text-sm font-bold text-[#9e3722] transition-colors hover:text-[#762716]"
-                >
-                  Discover the book <ArrowUpRight className="size-4" aria-hidden="true" />
-                </Link>
-              </div>
-            </article>
-          ))}
+        <div className="bookshelf-index">
+          <div className="bookshelf-index__track">
+            {Array.from({ length: volumeCount }, (_, index) => (
+              <button
+                key={index}
+                type="button"
+                aria-label={`Browse to volume ${index + 1}`}
+                aria-current={index === activeIndex ? "true" : undefined}
+                disabled={bookshelfMode !== "browse"}
+                onClick={() => setActiveIndex(index)}
+              >
+                <span>{String(index + 1).padStart(2, "0")}</span>
+              </button>
+            ))}
+          </div>
+          <p>
+            {bookshelfMode === "browse"
+              ? "Select to inspect · Use arrow keys"
+              : "Return to bookshelf or view this title"}
+          </p>
         </div>
       </div>
     </section>
