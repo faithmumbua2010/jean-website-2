@@ -936,8 +936,10 @@ export class BookshelfEngine {
       2 * Math.atan(Math.tan(verticalFov / 2) * this.camera.aspect);
     const verticalDistance =
       (this.maxBookHeight + 0.9) / (2 * Math.tan(verticalFov / 2));
+    const shelfFrameWidth =
+      this.shelfWidth + (mobile ? 1.4 : SHELF_EXTENSION + 0.8);
     const horizontalDistance =
-      (this.shelfWidth + SHELF_EXTENSION + 0.8) /
+      shelfFrameWidth /
       (2 * Math.tan(horizontalFov / 2));
     const browseDistance = Math.max(verticalDistance, horizontalDistance) * 1.08;
     this.homeCameraTarget.set(0, this.maxBookHeight * 0.49, 0);
