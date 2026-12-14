@@ -719,6 +719,10 @@ button.bookshelf-inspect:disabled {
     width: calc(100% - 2.5rem);
   }
 
+  .bookshelf-stage:not(.is-inspecting) .bookshelf-caption {
+    width: calc(100% - 2.5rem);
+  }
+
   .bookshelf-caption__content {
     display: grid;
     grid-template-columns: auto minmax(0, 1fr) auto;
