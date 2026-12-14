@@ -872,14 +872,15 @@ button.bookshelf-inspect:disabled {
 .product-book-3d--misty-horizon {
   --landscape-bleed: 13px;
   --landscape-offset: -13px;
+  --landscape-radius: 0.75rem;
   overflow: visible;
-  border-radius: 0.25rem;
+  border-radius: var(--landscape-radius);
 }
 
 .product-book-3d--misty-horizon .product-book-3d__canvas,
 .product-book-3d--misty-horizon .product-book-3d__atmosphere {
   z-index: 1;
-  clip-path: inset(0 round 0.25rem);
+  clip-path: inset(0 round var(--landscape-radius));
 }
 
 .product-book-3d--misty-horizon .product-book-3d__atmosphere {
@@ -898,7 +899,7 @@ button.bookshelf-inspect:disabled {
     --landscape-bleed: 37px;
     --landscape-offset: -37px;
     min-height: 0;
-    aspect-ratio: 1.35 / 1;
+    aspect-ratio: 1.2 / 1;
   }
 }
 
