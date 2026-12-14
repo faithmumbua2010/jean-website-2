@@ -1,10 +1,38 @@
-import { lazy, Suspense } from "react";
+import { Component, lazy, Suspense, type ReactNode } from "react";
 import { ArrowLeft, ExternalLink } from "lucide-react";
 import { Link, useParams } from "react-router";
 import { getBook } from "@/data/books";
 import { bookReviews } from "@/data/book-reviews";
 
 const ProductBook3D = lazy(() => import("@/components/books/ProductBook3D"));
+
+type ViewerBoundaryProps = {
+  children: ReactNode;
+  fallback: ReactNode;
+};
+
+type ViewerBoundaryState = {
+  hasError: boolean;
+};
+
+class ViewerErrorBoundary extends Component<
+  ViewerBoundaryProps,
+  ViewerBoundaryState
+> {
+  state: ViewerBoundaryState = { hasError: false };
+
+  static getDerivedStateFromError(): ViewerBoundaryState {
+    return { hasError: true };
+  }
+
+  componentDidCatch(error: Error) {
+    console.error("Could not load the interactive book viewer.", error);
+  }
+
+  render() {
+    return this.state.hasError ? this.props.fallback : this.props.children;
+  }
+}
 
 export default function BookDetail() {
   const book = getBook(useParams().slug);
@@ -36,15 +64,32 @@ export default function BookDetail() {
 
         <div className="mt-6 grid gap-8 lg:grid-cols-[minmax(0,1.15fr)_minmax(23rem,0.85fr)] lg:items-center lg:gap-12">
           <div className="order-2 lg:order-1">
-            <Suspense
+            <ViewerErrorBoundary
+              key={book.slug}
               fallback={
-                <div className="product-book-3d__loading" role="status">
-                  Loading the interactive book...
+                <div className="product-book-3d product-book-3d--error">
+                  <img
+                    className="product-book-3d__fallback"
+                    src={book.cover}
+                    alt={`${book.title} cover`}
+                  />
+                  <p role="status">
+                    The interactive viewer could not load. The book details and
+                    excerpt are still available.
+                  </p>
                 </div>
               }
             >
-              <ProductBook3D key={book.slug} book={book} />
-            </Suspense>
+              <Suspense
+                fallback={
+                  <div className="product-book-3d__loading" role="status">
+                    Loading the interactive book...
+                  </div>
+                }
+              >
+                <ProductBook3D key={book.slug} book={book} />
+              </Suspense>
+            </ViewerErrorBoundary>
           </div>
 
           <div className="order-1 max-w-2xl lg:order-2 lg:py-8">

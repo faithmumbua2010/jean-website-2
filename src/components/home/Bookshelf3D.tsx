@@ -11,8 +11,6 @@ type Bookshelf3DProps = {
   onSelect: (index: number) => void;
   onOpenBook: (index: number) => void;
   onModeChange?: (mode: BookshelfMode) => void;
-  inspectRequest: number;
-  onFallbackInspect: () => void;
 };
 
 const MYSTERY_PALETTE = {
@@ -27,8 +25,6 @@ export default function Bookshelf3D({
   onSelect,
   onOpenBook,
   onModeChange,
-  inspectRequest,
-  onFallbackInspect,
 }: Bookshelf3DProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const actionButtonRef = useRef<HTMLButtonElement>(null);
@@ -96,27 +92,11 @@ export default function Bookshelf3D({
     engineRef.current?.setActiveIndex(activeIndex);
   }, [activeIndex]);
 
-  const inspectActiveBook = () => {
-    if (engineRef.current) {
-      engineRef.current.focusActiveBook();
-    } else {
-      onFallbackInspect();
-    }
-  };
-
   const returnToShelf = () => {
     if (engineRef.current) {
       engineRef.current.returnToShelf();
     }
   };
-
-  useEffect(() => {
-    if (!inspectRequest) return;
-    inspectActiveBook();
-    // `inspectRequest` is a monotonic signal from the React panel; the engine
-    // remains the owner of animation and mode state.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [inspectRequest]);
 
   return (
     <div

@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight, ArrowUpRight } from "lucide-react";
-import { useNavigate } from "react-router";
+import { Link, useNavigate } from "react-router";
 import { books } from "@/data/books";
 import type { BookshelfMode } from "@/components/home/bookshelf-engine";
 
@@ -12,7 +12,6 @@ export default function Books() {
   const [hasEntered, setHasEntered] = useState(false);
   const [activeIndex, setActiveIndex] = useState(0);
   const [bookshelfMode, setBookshelfMode] = useState<BookshelfMode>("browse");
-  const [inspectRequest, setInspectRequest] = useState(0);
   const volumeCount = books.length + 1;
   const activeBook = books[activeIndex];
 
@@ -86,15 +85,13 @@ export default function Books() {
                 {activeBook?.author ?? "Volume 03"}
               </p>
               {activeBook ? (
-                <button
-                  type="button"
+                <Link
+                  to={`/books/${activeBook.slug}`}
                   className="bookshelf-inspect"
-                  disabled={bookshelfMode !== "browse"}
-                  onClick={() => setInspectRequest((request) => request + 1)}
                 >
                   Inspect volume
                   <ArrowUpRight className="size-4" aria-hidden="true" />
-                </button>
+                </Link>
               ) : (
                 <span className="bookshelf-inspect bookshelf-inspect--soon">
                   The next chapter awaits
@@ -119,10 +116,6 @@ export default function Books() {
                 if (book) navigate(`/books/${book.slug}`);
               }}
               onModeChange={setBookshelfMode}
-              inspectRequest={inspectRequest}
-              onFallbackInspect={() => {
-                if (activeBook) navigate(`/books/${activeBook.slug}`);
-              }}
             />
           </Suspense>
 

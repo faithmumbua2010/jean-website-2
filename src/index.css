@@ -1099,6 +1099,31 @@ button.bookshelf-inspect:disabled {
   text-transform: uppercase;
 }
 
+.product-book-3d--error {
+  display: grid;
+  min-height: clamp(31rem, 62vw, 43rem);
+  place-items: center;
+  background: #e4ded2;
+}
+
+.product-book-3d--error .product-book-3d__fallback {
+  position: static;
+  width: min(72%, 28rem);
+  height: auto;
+  max-height: 78%;
+}
+
+.product-book-3d--error p {
+  position: absolute;
+  right: 1rem;
+  bottom: 1rem;
+  left: 1rem;
+  margin: 0;
+  color: #5c594f;
+  font-size: 0.72rem;
+  text-align: center;
+}
+
 @media (max-width: 650px) {
   .book-detail-reviews__grid {
     grid-template-columns: minmax(0, 1fr);
@@ -1113,6 +1138,10 @@ button.bookshelf-inspect:disabled {
   }
 
   .product-book-3d__loading {
+    min-height: 31rem;
+  }
+
+  .product-book-3d--error {
     min-height: 31rem;
   }
 
