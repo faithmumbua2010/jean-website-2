@@ -297,7 +297,7 @@ export class ProductBookEngine {
     this.createEnvironment();
     this.createBook();
     this.bookRoot.rotation.y = 0.4;
-    this.bookRoot.rotation.z = -0.035;
+    this.bookRoot.rotation.z = Math.PI / 24;
     this.bookRoot.updateMatrixWorld(true);
     this.openCameraTarget.copy(
       this.bookRoot.localToWorld(
