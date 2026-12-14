@@ -846,6 +846,34 @@ button.bookshelf-inspect:disabled {
   background: transparent;
 }
 
+.product-book-3d--misty-horizon::before {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  background-image:
+    linear-gradient(
+      180deg,
+      rgba(234, 227, 213, 0.05) 12%,
+      rgba(234, 227, 213, 0.12) 58%,
+      rgba(40, 32, 24, 0.12) 100%
+    ),
+    url("/images/book-misty-horizon.jpg");
+  background-position: center, center 54%;
+  background-size: cover;
+  content: "";
+  opacity: 0.82;
+  filter: sepia(12%) contrast(88%);
+}
+
+.product-book-3d--misty-horizon .product-book-3d__canvas {
+  z-index: 1;
+}
+
+.product-book-3d--misty-horizon .product-book-3d__atmosphere {
+  z-index: 1;
+  opacity: 0.16;
+}
+
 .book-detail-section-label {
   margin: 0;
   border-top: 1px solid rgba(37, 36, 31, 0.3);
@@ -1000,12 +1028,31 @@ button.bookshelf-inspect:disabled {
 }
 
 .product-book-3d__open {
-  padding: 0.7rem 0.9rem;
+  top: 50%;
+  bottom: auto;
+  border-color: rgba(37, 36, 31, 0.24);
+  padding: 0.65rem 0.85rem;
+  color: #25241f;
+  background: rgba(255, 253, 247, 0.92);
+  box-shadow: 0 5px 16px rgba(34, 30, 23, 0.2);
   cursor: pointer;
   font-size: 0.58rem;
   font-weight: 700;
   letter-spacing: 0.14em;
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(-50%, -50%) scale(0.96);
   text-transform: uppercase;
+  transition:
+    opacity 180ms ease,
+    transform 180ms ease;
+}
+
+.product-book-3d__open.is-visible,
+.product-book-3d__open:focus-visible {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translate(-50%, -50%) scale(1);
 }
 
 .product-book-3d__open:disabled {
@@ -1087,6 +1134,20 @@ button.bookshelf-inspect:disabled {
 .product-book-3d__reader-controls button:focus-visible {
   outline: 3px solid #fff6e7;
   outline-offset: 3px;
+}
+
+@media (hover: none) {
+  .product-book-3d__open {
+    opacity: 1;
+    pointer-events: auto;
+    transform: translate(-50%, -50%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .product-book-3d__open {
+    transition: none;
+  }
 }
 
 .product-book-3d__loading {
