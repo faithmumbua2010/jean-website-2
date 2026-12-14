@@ -40,7 +40,7 @@ type PointerStart = {
   y: number;
 };
 
-const BOARD_THICKNESS = 0.055;
+const BOARD_THICKNESS = 0.024;
 const BOOK_DISPLAY_GAP = 0.1;
 const SHELF_EXTENSION = 8;
 const FOCUS_SCALE = 1.26;
@@ -348,11 +348,10 @@ function fitCoverTexture(
 
 function dimensionsFor(index: number): Dimensions {
   return {
-    // A slightly broader trim gives the volumes the presence of substantial
-    // hardcovers while preserving the original page-block depth.
+    // A slightly broader trim gives the volumes a substantial presence.
     width: 2.22 + (index % 2) * 0.06,
     height: 3.08 + (index % 3) * 0.05,
-    // Keep the page block and boards close to a real 180-page hardcover depth.
+    // Keep the page block and thin covers close to a substantial softcover depth.
     depth: 0.42 + (index % 2) * 0.035,
   };
 }
@@ -598,12 +597,12 @@ export class BookshelfEngine {
         };
     const boardMaterial = new THREE.MeshPhysicalMaterial({
       color: palette.jacket,
-      roughness: 0.78,
+      roughness: 0.88,
       metalness: 0,
-      sheen: 0.18,
+      sheen: 0.08,
       sheenColor: new THREE.Color(palette.spine),
       sheenRoughness: 0.85,
-      clearcoat: 0.065,
+      clearcoat: 0.02,
       clearcoatRoughness: 0.72,
     });
     const pageDepth = depth - BOARD_THICKNESS * 2;
@@ -644,18 +643,18 @@ export class BookshelfEngine {
       height,
       BOARD_THICKNESS,
       4,
-      0.028,
+      0.01,
     );
     const boardOffset = pageDepth / 2 + BOARD_THICKNESS / 2;
     const frontBoard = new THREE.Mesh(boardGeometry, boardMaterial);
-    frontBoard.name = "front-hardcover";
+    frontBoard.name = "front-softcover";
     frontBoard.position.z = boardOffset;
     frontBoard.castShadow = true;
     frontBoard.receiveShadow = true;
     idleGroup.add(frontBoard);
 
     const backBoard = new THREE.Mesh(boardGeometry, boardMaterial.clone());
-    backBoard.name = "back-hardcover";
+    backBoard.name = "back-softcover";
     backBoard.position.z = -boardOffset;
     backBoard.castShadow = true;
     backBoard.receiveShadow = true;
@@ -668,7 +667,7 @@ export class BookshelfEngine {
       clearcoat: 0.05,
       clearcoatRoughness: 0.78,
     });
-    const spineWidth = 0.11;
+    const spineWidth = 0.08;
     const spine = new THREE.Mesh(
       new RoundedBoxGeometry(
         spineWidth,
@@ -1137,7 +1136,7 @@ export class BookshelfEngine {
     const progress = easeInOutCubic(this.transitionProgress);
     const focusedPosition = this.getFocusPosition(model, this.focusBookPosition);
     // Pull clear of the shelf first, then slide into the centre. A straight
-    // diagonal can visually cut through an adjacent hardcover on a full shelf.
+    // diagonal can visually cut through an adjacent book on a full shelf.
     const pullForward = phaseProgress(progress, 0, 0.36);
     const slideAcross = phaseProgress(progress, 0.26, 1);
     model.group.position.set(

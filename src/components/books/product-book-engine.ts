@@ -41,7 +41,7 @@ type ProductBookCallbacks = {
 const BOOK_WIDTH = 3.18;
 const BOOK_HEIGHT = 4.46;
 const BOOK_DEPTH = 0.44;
-const COVER_THICKNESS = 0.065;
+const COVER_THICKNESS = 0.025;
 const PAGE_WIDTH = BOOK_WIDTH - 0.28;
 const PAGE_HEIGHT = BOOK_HEIGHT - 0.24;
 const HOVER_COVER_ANGLE = 0.16;
@@ -133,6 +133,38 @@ function createReadingPageTexture(
   context.font = "600 25px Arial, sans-serif";
   context.textAlign = "center";
   context.fillText(String(pageNumber + 1).padStart(2, "0"), 512, 1360);
+  return createTexture(canvas, renderer);
+}
+
+function createImprintPageTexture(
+  book: Book,
+  renderer: THREE.WebGLRenderer,
+  verso = false,
+) {
+  const canvas = document.createElement("canvas");
+  canvas.width = 1024;
+  canvas.height = 1450;
+  const context = canvas.getContext("2d");
+  if (!context) throw new Error("Could not create an imprint page texture.");
+
+  context.fillStyle = "#f6eedf";
+  context.fillRect(0, 0, canvas.width, canvas.height);
+  context.textAlign = "center";
+  context.fillStyle = "#332f2a";
+  if (!verso) {
+    context.strokeStyle = "rgba(51, 47, 42, 0.78)";
+    context.lineWidth = 5;
+    context.beginPath();
+    context.ellipse(512, 690, 54, 64, 0, 0, Math.PI * 2);
+    context.stroke();
+    context.font = "600 68px Georgia, serif";
+    context.fillText("JD", 512, 714);
+    context.font = "600 24px Arial, sans-serif";
+    context.fillText(book.publicationInfo.toUpperCase(), 512, 1270, 820);
+  } else {
+    context.font = "28px Georgia, serif";
+    context.fillText("First edition", 512, 1285);
+  }
   return createTexture(canvas, renderer);
 }
 
@@ -267,11 +299,12 @@ export class ProductBookEngine {
 
   constructor(container: HTMLElement, book: Book, callbacks: ProductBookCallbacks) {
     this.book = book;
-    this.pages = book.readingPages?.length ? book.readingPages : book.synopsis.map((body, index) => ({
+    const readingPages = book.readingPages?.length ? book.readingPages : book.synopsis.map((body, index) => ({
       eyebrow: `Chapter ${index + 1}`,
       title: index === 0 ? book.title : "A continuing story",
       body: [body],
     }));
+    this.pages = [{ eyebrow: "Imprint", title: "", body: [] }, ...readingPages];
     this.callbacks = callbacks;
     this.renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true, powerPreference: "high-performance" });
     this.canvas = this.renderer.domElement;
@@ -414,12 +447,12 @@ export class ProductBookEngine {
 
     const coverMaterial = new THREE.MeshPhysicalMaterial({
       color: this.book.jacketColor,
-      roughness: 0.72,
-      clearcoat: 0.07,
+      roughness: 0.88,
+      clearcoat: 0.02,
       clearcoatRoughness: 0.72,
-      sheen: 0.12,
+      sheen: 0.06,
     });
-    const coverGeometry = new RoundedBoxGeometry(BOOK_WIDTH, BOOK_HEIGHT, COVER_THICKNESS, 5, 0.04);
+    const coverGeometry = new RoundedBoxGeometry(BOOK_WIDTH, BOOK_HEIGHT, COVER_THICKNESS, 5, 0.012);
     const backCover = new THREE.Mesh(coverGeometry, coverMaterial.clone());
     backCover.position.z = -BOOK_DEPTH / 2;
     backCover.castShadow = true;
@@ -437,7 +470,7 @@ export class ProductBookEngine {
     const backArtworkMaterial = new THREE.MeshPhysicalMaterial({
       map: backTexture,
       roughness: 0.76,
-      clearcoat: 0.03,
+      clearcoat: 0.015,
     });
     const backArtwork = new THREE.Mesh(
       new THREE.PlaneGeometry(BOOK_WIDTH - 0.12, BOOK_HEIGHT - 0.12),
@@ -448,10 +481,10 @@ export class ProductBookEngine {
     group.add(backArtwork);
 
     const spine = new THREE.Mesh(
-      new RoundedBoxGeometry(0.11, BOOK_HEIGHT - 0.02, BOOK_DEPTH + 0.04, 5, 0.03),
-      new THREE.MeshPhysicalMaterial({ color: this.book.spineColor, roughness: 0.74, clearcoat: 0.05 }),
+      new RoundedBoxGeometry(0.08, BOOK_HEIGHT - 0.02, BOOK_DEPTH + 0.04, 5, 0.02),
+      new THREE.MeshPhysicalMaterial({ color: this.book.spineColor, roughness: 0.84, clearcoat: 0.02 }),
     );
-    spine.position.x = -BOOK_WIDTH / 2 + 0.055;
+    spine.position.x = -BOOK_WIDTH / 2 + 0.04;
     spine.castShadow = true;
     group.add(spine);
     const spineArtworkMaterial = new THREE.MeshStandardMaterial({
@@ -499,7 +532,7 @@ export class ProductBookEngine {
     frontCover.receiveShadow = true;
     this.frontCoverPivot.add(frontCover);
 
-    const frontMaterial = new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: 0.7, clearcoat: 0.055, clearcoatRoughness: 0.72 });
+    const frontMaterial = new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: 0.84, clearcoat: 0.015, clearcoatRoughness: 0.82 });
     const artwork = new THREE.Mesh(
       new THREE.PlaneGeometry(BOOK_WIDTH - 0.12, BOOK_HEIGHT - 0.12),
       frontMaterial,
@@ -549,12 +582,16 @@ export class ProductBookEngine {
 
   private createPages(group: THREE.Group) {
     this.pages.forEach((page, index) => {
-      const front = createReadingPageTexture(page, index, this.renderer);
-      const reverse = createReadingPageTexture(
-        { ...page, title: page.title ? `${page.title} — continued` : "" },
-        index,
-        this.renderer,
-      );
+      const front = index === 0
+        ? createImprintPageTexture(this.book, this.renderer)
+        : createReadingPageTexture(page, index - 1, this.renderer);
+      const reverse = index === 0
+        ? createImprintPageTexture(this.book, this.renderer, true)
+        : createReadingPageTexture(
+            { ...page, title: page.title ? `${page.title} — continued` : "" },
+            index - 1,
+            this.renderer,
+          );
       this.textures.push(front, reverse);
       const pivot = new THREE.Group();
       pivot.position.set(-BOOK_WIDTH / 2 + 0.14, 0, BOOK_DEPTH / 2 - COVER_THICKNESS - index * 0.012);

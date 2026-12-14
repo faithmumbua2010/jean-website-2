@@ -15,7 +15,7 @@ export type Book = {
   cover: string;
   /**
    * A supplied print-ready wrap, separated into its real back, spine and
-   * front panels for the physical Three.js hardcover. The values are
+   * front panels for the physical Three.js softcover. The values are
    * normalised source-image rectangles rather than guessed texture stretches.
    */
   coverWrap?: {
@@ -58,7 +58,7 @@ export const books: Book[] = [
     author: "Jean D'amour M. Ruvahafi",
     category: "Memoir · Survival & belonging",
     edition: "First edition",
-    format: "Hardcover · 236 pages",
+    format: "Softcover · 236 pages",
     availability: "Available now",
     price: "Available via Amazon",
     publicationInfo: "Jean D'amour Press · 2026",
@@ -125,7 +125,7 @@ export const books: Book[] = [
     author: "Jean D'amour M. Ruvahafi",
     category: "Literary fiction · Family & home",
     edition: "First edition",
-    format: "Hardcover · 248 pages",
+    format: "Softcover · 248 pages",
     availability: "Available now",
     price: "Available via Amazon",
     publicationInfo: "Jean D'amour Press · 2026",
