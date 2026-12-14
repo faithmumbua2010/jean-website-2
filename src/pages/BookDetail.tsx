@@ -52,17 +52,20 @@ export default function BookDetail() {
   const reviews = bookReviews[book.slug] ?? [];
 
   return (
-    <main className="min-h-[calc(100vh-96px)] bg-[#e7e1d6] px-4 py-7 text-[#25241f] sm:px-8 sm:py-10 lg:px-10">
+    <main
+      className="book-detail-page min-h-[calc(100vh-96px)] px-4 py-7 sm:px-8 sm:py-10 lg:px-10"
+      style={{ backgroundColor: book.jacketColor, color: book.inkColor }}
+    >
       <section className="mx-auto max-w-[1400px]">
         <Link
           to="/#books"
-          className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.14em] text-[#25241f]/65 transition-colors hover:text-[#9e3722]"
+          className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.14em] text-white/70 transition-colors hover:text-[#e0b17a]"
         >
           <ArrowLeft className="h-4 w-4" aria-hidden="true" />
           Return to bookshelf
         </Link>
 
-        <div className="mt-6 grid gap-8 lg:grid-cols-[minmax(0,1.15fr)_minmax(23rem,0.85fr)] lg:items-center lg:gap-12">
+        <div className="mt-6 grid gap-8 lg:grid-cols-[minmax(0,1.15fr)_minmax(23rem,0.85fr)] lg:items-start lg:gap-12">
           <div className="order-2 lg:order-1">
             <ViewerErrorBoundary
               key={book.slug}
@@ -92,22 +95,25 @@ export default function BookDetail() {
             </ViewerErrorBoundary>
           </div>
 
-          <div className="order-1 max-w-2xl lg:order-2 lg:py-8">
-            <p className="text-[0.62rem] font-bold uppercase tracking-[0.2em] text-[#736d60]">
+          <div
+            className="book-detail-copy order-1 max-w-2xl lg:order-2"
+            style={{ backgroundColor: book.jacketColor, color: book.inkColor }}
+          >
+            <p className="book-detail-copy__eyebrow">
               {book.category} · {book.edition}
             </p>
-            <h1 className="mt-4 font-serif text-5xl font-semibold leading-[0.94] tracking-[-0.045em] sm:text-6xl xl:text-7xl">
+            <h1 className="book-detail-copy__title mt-4 font-serif text-5xl font-semibold leading-[0.94] tracking-[-0.045em] sm:text-6xl xl:text-7xl">
               {book.title}
             </h1>
             {book.subtitle ? (
-              <p className="mt-4 font-serif text-xl italic leading-snug text-[#5d584e] sm:text-2xl">
+              <p className="book-detail-copy__subtitle mt-4 font-serif text-xl italic leading-snug sm:text-2xl">
                 {book.subtitle}
               </p>
             ) : null}
-            <p className="mt-4 text-sm font-bold uppercase tracking-[0.14em] text-[#8d4934]">
+            <p className="book-detail-copy__byline mt-4 text-sm font-bold uppercase tracking-[0.14em]">
               By {book.author}
             </p>
-            <p className="mt-6 max-w-xl text-lg leading-8 text-[#3e3b34]/85">
+            <p className="book-detail-copy__description mt-6 max-w-xl text-lg leading-8">
               {book.description}
             </p>
             <section className="book-detail-excerpt mt-8" aria-labelledby="book-excerpt-heading">

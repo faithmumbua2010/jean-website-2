@@ -865,6 +865,10 @@ button.bookshelf-inspect:disabled {
   filter: sepia(12%) contrast(88%);
 }
 
+.product-book-3d--misty-horizon {
+  border-radius: 0.25rem;
+}
+
 .product-book-3d--misty-horizon .product-book-3d__canvas {
   z-index: 1;
 }
@@ -872,6 +876,91 @@ button.bookshelf-inspect:disabled {
 .product-book-3d--misty-horizon .product-book-3d__atmosphere {
   z-index: 1;
   opacity: 0.16;
+}
+
+@media (min-width: 1024px) {
+  .product-book-3d--misty-horizon {
+    min-height: 0;
+    aspect-ratio: 1.5 / 1;
+  }
+}
+
+.book-detail-copy {
+  align-self: stretch;
+  padding: clamp(1.25rem, 3vw, 2.4rem);
+}
+
+.book-detail-copy__eyebrow {
+  color: rgba(243, 234, 215, 0.72);
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+
+.book-detail-copy__title {
+  color: inherit;
+}
+
+.book-detail-copy__subtitle {
+  color: rgba(243, 234, 215, 0.78);
+}
+
+.book-detail-copy__byline {
+  color: #e0b17a;
+}
+
+.book-detail-copy__description {
+  color: rgba(243, 234, 215, 0.86);
+}
+
+.book-detail-copy .book-detail-section-label {
+  border-color: rgba(243, 234, 215, 0.32);
+  color: rgba(243, 234, 215, 0.68);
+}
+
+.book-detail-copy .book-detail-excerpt__copy {
+  color: rgba(243, 234, 215, 0.84);
+}
+
+.book-detail-copy .book-detail-quote {
+  border-color: #e0b17a;
+  color: #f3ead7;
+}
+
+.book-detail-copy .book-detail-links {
+  border-color: rgba(243, 234, 215, 0.3);
+}
+
+.book-detail-copy .book-detail-link-row {
+  border-color: rgba(243, 234, 215, 0.3);
+  color: #f3ead7;
+}
+
+.book-detail-copy .book-detail-link-row:hover {
+  color: #e0b17a;
+}
+
+.book-detail-page .book-detail-reviews {
+  border-color: rgba(243, 234, 215, 0.34);
+  color: #f3ead7;
+}
+
+.book-detail-page .book-detail-review {
+  border-color: rgba(243, 234, 215, 0.3);
+}
+
+.book-detail-page .book-detail-review__mark,
+.book-detail-page .book-detail-review blockquote {
+  color: #f3ead7;
+}
+
+.book-detail-page .book-detail-review__reader {
+  color: #e0b17a;
+}
+
+.book-detail-page .book-detail-review__source {
+  color: rgba(243, 234, 215, 0.62);
 }
 
 .book-detail-section-label {

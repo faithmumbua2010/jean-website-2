@@ -37,8 +37,8 @@ type ProductBookCallbacks = {
 
 const BOOK_WIDTH = 3.18;
 const BOOK_HEIGHT = 4.46;
-const BOOK_DEPTH = 0.72;
-const COVER_THICKNESS = 0.09;
+const BOOK_DEPTH = 0.44;
+const COVER_THICKNESS = 0.065;
 const PAGE_WIDTH = BOOK_WIDTH - 0.28;
 const PAGE_HEIGHT = BOOK_HEIGHT - 0.24;
 const ENTRY_DURATION = 0.48;
@@ -433,7 +433,7 @@ export class ProductBookEngine {
     group.add(backArtwork);
 
     const spine = new THREE.Mesh(
-      new RoundedBoxGeometry(0.15, BOOK_HEIGHT - 0.02, BOOK_DEPTH + 0.04, 5, 0.035),
+      new RoundedBoxGeometry(0.11, BOOK_HEIGHT - 0.02, BOOK_DEPTH + 0.04, 5, 0.03),
       new THREE.MeshPhysicalMaterial({ color: this.book.spineColor, roughness: 0.74, clearcoat: 0.05 }),
     );
     spine.position.x = -BOOK_WIDTH / 2 + 0.055;

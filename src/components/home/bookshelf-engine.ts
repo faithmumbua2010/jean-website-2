@@ -40,8 +40,9 @@ type PointerStart = {
   y: number;
 };
 
-const BOARD_THICKNESS = 0.08;
+const BOARD_THICKNESS = 0.055;
 const BOOK_DISPLAY_GAP = 0.1;
+const SIDE_BOOK_YAW = Math.PI / 3;
 const SHELF_EXTENSION = 8;
 const FOCUS_SCALE = 1.26;
 const FOCUS_FRAME_RATIO = 0.9;
@@ -352,9 +353,8 @@ function dimensionsFor(index: number): Dimensions {
     // hardcovers while preserving the original page-block depth.
     width: 2.22 + (index % 2) * 0.06,
     height: 3.08 + (index % 3) * 0.05,
-    // A deep page block and corresponding boards make these feel like
-    // substantial hardcovers rather than thin display mockups.
-    depth: 0.78 + (index % 2) * 0.065,
+    // Keep the page block and boards close to a real 180-page hardcover depth.
+    depth: 0.42 + (index % 2) * 0.035,
   };
 }
 
@@ -521,44 +521,32 @@ export class BookshelfEngine {
     const activeModel = this.models[activeIndex];
     if (!activeModel) return;
 
-    const spineWidths = this.models.reduce(
-      (total, model) => total + model.dimensions.depth,
-      0,
-    );
-    const widestCoverExtra = Math.max(
-      ...this.models.map(
-        (model) => model.dimensions.width - model.dimensions.depth,
-      ),
-    );
-    this.shelfWidth =
-      spineWidths +
-      widestCoverExtra +
-      BOOK_DISPLAY_GAP * Math.max(0, this.models.length - 1);
-
     const displayOrder = [
       activeModel,
       ...this.models.filter((model) => model !== activeModel),
     ];
+    const displayWidth = (model: BookModel) => {
+      if (model === activeModel) return model.dimensions.width;
+      return (
+        model.dimensions.width * Math.cos(SIDE_BOOK_YAW) +
+        model.dimensions.depth * Math.sin(SIDE_BOOK_YAW)
+      );
+    };
     const rowWidth = displayOrder.reduce(
-      (total, model) =>
-        total +
-        (model === activeModel
-          ? model.dimensions.width
-          : model.dimensions.depth),
+      (total, model) => total + displayWidth(model),
       0,
     ) + BOOK_DISPLAY_GAP * Math.max(0, displayOrder.length - 1);
+    this.shelfWidth = rowWidth;
     let cursor = -rowWidth / 2;
 
     displayOrder.forEach((model) => {
       const selected = model === activeModel;
-      const displayWidth = selected
-        ? model.dimensions.width
-        : model.dimensions.depth;
-      const x = cursor + displayWidth / 2 + this.shelfWidth * 0.2;
-      cursor += displayWidth + BOOK_DISPLAY_GAP;
+      const modelDisplayWidth = displayWidth(model);
+      const x = cursor + modelDisplayWidth / 2 + this.shelfWidth * 0.2;
+      cursor += modelDisplayWidth + BOOK_DISPLAY_GAP;
 
       model.homePosition.set(x, model.dimensions.height / 2, 0);
-      model.homeYaw = selected ? 0 : Math.PI / 2;
+      model.homeYaw = selected ? 0 : SIDE_BOOK_YAW;
       model.homeQuaternion.setFromEuler(
         new THREE.Euler(0, model.homeYaw, 0),
       );
@@ -670,7 +658,7 @@ export class BookshelfEngine {
       clearcoat: 0.05,
       clearcoatRoughness: 0.78,
     });
-    const spineWidth = 0.14;
+    const spineWidth = 0.11;
     const spine = new THREE.Mesh(
       new RoundedBoxGeometry(
         spineWidth,
