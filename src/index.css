@@ -846,7 +846,7 @@ button.bookshelf-inspect:disabled {
   background: transparent;
 }
 
-.product-book-3d--misty-horizon::before {
+.product-book-3d--landscape::before {
   position: absolute;
   z-index: 0;
   inset: 0;
@@ -861,7 +861,7 @@ button.bookshelf-inspect:disabled {
       rgba(234, 227, 213, 0.12) 58%,
       rgba(40, 32, 24, 0.12) 100%
     ),
-    url("/images/book-misty-horizon.jpg");
+    var(--landscape-image);
   background-position: center, center 54%;
   background-size: cover;
   content: "";
@@ -869,7 +869,7 @@ button.bookshelf-inspect:disabled {
   filter: sepia(12%) contrast(88%);
 }
 
-.product-book-3d--misty-horizon {
+.product-book-3d--landscape {
   --landscape-bleed: 13px;
   --landscape-offset: -13px;
   --landscape-radius: 0.75rem;
@@ -877,25 +877,33 @@ button.bookshelf-inspect:disabled {
   border-radius: var(--landscape-radius);
 }
 
-.product-book-3d--misty-horizon .product-book-3d__canvas,
-.product-book-3d--misty-horizon .product-book-3d__atmosphere {
+.product-book-3d--misty-horizon {
+  --landscape-image: url("/images/book-misty-horizon.jpg");
+}
+
+.product-book-3d--unburied-horizon {
+  --landscape-image: url("/images/book-misty-horizon-unburied.jpg");
+}
+
+.product-book-3d--landscape .product-book-3d__canvas,
+.product-book-3d--landscape .product-book-3d__atmosphere {
   z-index: 1;
   clip-path: inset(0 round var(--landscape-radius));
 }
 
-.product-book-3d--misty-horizon .product-book-3d__atmosphere {
+.product-book-3d--landscape .product-book-3d__atmosphere {
   opacity: 0.16;
 }
 
 @media (min-width: 640px) {
-  .product-book-3d--misty-horizon {
+  .product-book-3d--landscape {
     --landscape-bleed: 29px;
     --landscape-offset: -29px;
   }
 }
 
 @media (min-width: 1024px) {
-  .product-book-3d--misty-horizon {
+  .product-book-3d--landscape {
     --landscape-bleed: 37px;
     --landscape-offset: -37px;
     min-height: 0;
@@ -904,7 +912,7 @@ button.bookshelf-inspect:disabled {
 }
 
 @media (min-width: 1480px) {
-  .product-book-3d--misty-horizon {
+  .product-book-3d--landscape {
     --landscape-bleed: calc(50vw - 703px);
     --landscape-offset: calc(703px - 50vw);
   }

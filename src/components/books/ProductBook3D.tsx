@@ -50,9 +50,15 @@ export default function ProductBook3D({ book }: ProductBook3DProps) {
     engineRef.current?.setOpen(false);
   };
 
+  const landscapeClass = book.slug === "the-boy-who-refused-to-die"
+    ? "product-book-3d--misty-horizon"
+    : book.slug === "the-unburied-dreams-of-belonging"
+      ? "product-book-3d--unburied-horizon"
+      : "";
+
   return (
     <div
-      className={`product-book-3d${book.slug === "the-boy-who-refused-to-die" ? " product-book-3d--misty-horizon" : ""}`}
+      className={`product-book-3d${landscapeClass ? ` product-book-3d--landscape ${landscapeClass}` : ""}`}
       ref={containerRef}
       data-fallback={fallback || undefined}
       onPointerLeave={() => setIsBookHovered(false)}

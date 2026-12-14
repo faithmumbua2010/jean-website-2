@@ -7,6 +7,9 @@ import type { Book, ReadingPage } from "@/data/books";
 type PageModel = {
   pivot: THREE.Group;
   mesh: THREE.Mesh;
+  basePositions: Float32Array;
+  curlProgress: number;
+  curlDirection: 1 | -1;
 };
 
 type PageHit = {
@@ -41,6 +44,7 @@ const BOOK_DEPTH = 0.44;
 const COVER_THICKNESS = 0.065;
 const PAGE_WIDTH = BOOK_WIDTH - 0.28;
 const PAGE_HEIGHT = BOOK_HEIGHT - 0.24;
+const HOVER_COVER_ANGLE = 0.16;
 const ENTRY_DURATION = 0.48;
 const ENTRY_START_Y = -1.05;
 
@@ -236,19 +240,22 @@ export class ProductBookEngine {
   private readonly targetCamera = new THREE.Vector3();
   private readonly openCameraTarget = new THREE.Vector3();
   private readonly openCameraPosition = new THREE.Vector3(0.1, 0.5, 10.5);
-  private readonly closedCameraPosition = new THREE.Vector3(0.1, 0.52, 8.6);
+  private readonly closedCameraPosition = new THREE.Vector3(0.1, 0.52, 9.5);
   private readonly book: Book;
   private readonly pages: ReadingPage[];
   private frame = 0;
   private lastTime = performance.now();
   private targetOpen = 0;
   private openProgress = 0;
+  private hoverCoverProgress = 0;
   private currentPage = 0;
   private turn: PageTurn | null = null;
   private pageDrag: PageDrag | null = null;
   private closingPages = false;
   private closeProgress = 0;
   private closeStartRotations: number[] = [];
+  private closeStartCurlProgress: number[] = [];
+  private closeStartCurlDirections: (1 | -1)[] = [];
   private transitioning = false;
   private cursorX = 0;
   private cursorY = 0;
@@ -341,6 +348,8 @@ export class ProductBookEngine {
         this.pageModels.some(({ pivot }) => Math.abs(pivot.rotation.y) > 0.001);
       this.closeProgress = 0;
       this.closeStartRotations = this.pageModels.map(({ pivot }) => pivot.rotation.y);
+      this.closeStartCurlProgress = this.pageModels.map(({ curlProgress }) => curlProgress);
+      this.closeStartCurlDirections = this.pageModels.map(({ curlDirection }) => curlDirection);
     }
     this.setBookHovered(false);
   }
@@ -550,8 +559,19 @@ export class ProductBookEngine {
       const pivot = new THREE.Group();
       pivot.position.set(-BOOK_WIDTH / 2 + 0.14, 0, BOOK_DEPTH / 2 - COVER_THICKNESS - index * 0.012);
       const edge = createPaperMaterial("#ffffff");
+      const geometry = new THREE.BoxGeometry(
+        PAGE_WIDTH,
+        PAGE_HEIGHT,
+        0.014,
+        32,
+        1,
+        1,
+      );
+      const basePositions = new Float32Array(
+        geometry.getAttribute("position").array,
+      );
       const sheet = new THREE.Mesh(
-        new THREE.BoxGeometry(PAGE_WIDTH, PAGE_HEIGHT, 0.014),
+        geometry,
         [edge, edge, edge, edge, new THREE.MeshStandardMaterial({ map: front, roughness: 0.91 }), new THREE.MeshStandardMaterial({ map: reverse, roughness: 0.91 })],
       );
       sheet.position.x = PAGE_WIDTH / 2;
@@ -559,7 +579,13 @@ export class ProductBookEngine {
       sheet.receiveShadow = true;
       pivot.add(sheet);
       group.add(pivot);
-      this.pageModels.push({ pivot, mesh: sheet });
+      this.pageModels.push({
+        pivot,
+        mesh: sheet,
+        basePositions,
+        curlProgress: 0,
+        curlDirection: 1,
+      });
     });
   }
 
@@ -632,11 +658,37 @@ export class ProductBookEngine {
       : 1 - (-2 * this.turn.progress + 2) ** 3 / 2;
     const initial = this.turn.direction === 1 ? 0 : -Math.PI;
     const final = this.turn.direction === 1 ? -Math.PI : 0;
-    this.pageModels[this.turn.page].pivot.rotation.y = THREE.MathUtils.lerp(
+    const page = this.pageModels[this.turn.page];
+    this.applyPageCurl(
+      page,
+      Math.sin(Math.PI * this.turn.progress),
+      this.turn.direction,
+    );
+    page.pivot.rotation.y = THREE.MathUtils.lerp(
       initial,
       final,
       eased,
     );
+  }
+
+  private applyPageCurl(page: PageModel, progress: number, direction: 1 | -1) {
+    const position = page.mesh.geometry.getAttribute("position");
+    for (let index = 0; index < position.count; index += 1) {
+      const offset = index * 3;
+      const across = THREE.MathUtils.clamp(
+        (page.basePositions[offset] + PAGE_WIDTH / 2) / PAGE_WIDTH,
+        0,
+        1,
+      );
+      const bend = direction * progress * 0.2 *
+        Math.sin((across * Math.PI) / 2);
+      position.setZ(index, page.basePositions[offset + 2] + bend);
+    }
+    position.needsUpdate = true;
+    page.mesh.geometry.computeVertexNormals();
+    page.mesh.geometry.computeBoundingSphere();
+    page.curlProgress = progress;
+    page.curlDirection = direction;
   }
 
   private onPointerDown = (event: PointerEvent) => {
@@ -793,15 +845,25 @@ export class ProductBookEngine {
       this.closeProgress + delta / (this.reducedMotion.matches ? 0.06 : 0.46),
     );
     const eased = this.closeProgress * this.closeProgress * (3 - 2 * this.closeProgress);
-    this.pageModels.forEach(({ pivot }, index) => {
-      pivot.rotation.y = this.closeStartRotations[index] * (1 - eased);
+    this.pageModels.forEach((page, index) => {
+      page.pivot.rotation.y = this.closeStartRotations[index] * (1 - eased);
+      this.applyPageCurl(
+        page,
+        this.closeStartCurlProgress[index] * (1 - eased),
+        this.closeStartCurlDirections[index],
+      );
     });
     if (this.closeProgress === 1) {
-      this.pageModels.forEach(({ pivot }) => { pivot.rotation.y = 0; });
+      this.pageModels.forEach((page) => {
+        page.pivot.rotation.y = 0;
+        this.applyPageCurl(page, 0, page.curlDirection);
+      });
       this.currentPage = 0;
       this.callbacks.onPageChange(0);
       this.closingPages = false;
       this.closeStartRotations = [];
+      this.closeStartCurlProgress = [];
+      this.closeStartCurlDirections = [];
     }
   }
 
@@ -814,7 +876,15 @@ export class ProductBookEngine {
     const entryEase = 1 - (1 - this.entryProgress) ** 3;
     this.openProgress = damp(this.openProgress, this.targetOpen, this.reducedMotion.matches ? 60 : 5.2, delta);
     const open = this.openProgress;
-    this.frontCoverPivot.rotation.y = -open * Math.PI;
+    const hoverTarget = this.targetOpen === 0 && this.bookHovered ? 1 : 0;
+    this.hoverCoverProgress = damp(
+      this.hoverCoverProgress,
+      hoverTarget,
+      this.reducedMotion.matches ? 60 : 7,
+      delta,
+    );
+    this.frontCoverPivot.rotation.y =
+      -open * Math.PI - this.hoverCoverProgress * HOVER_COVER_ANGLE;
     const floatAmount = this.reducedMotion.matches ? 0 : Math.sin(time * 0.00065) * 0.07;
     this.bookRoot.position.y = ENTRY_START_Y * (1 - entryEase) + floatAmount;
     if (!this.manualInspection) {
