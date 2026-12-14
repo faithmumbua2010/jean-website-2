@@ -1180,6 +1180,9 @@ button.bookshelf-inspect:disabled {
 
 .product-book-3d__reader-controls {
   padding: 0.35rem;
+  border-color: rgba(37, 36, 31, 0.18);
+  color: #25241f;
+  background: #fff;
 }
 
 .product-book-3d__reader-controls button {
@@ -1200,7 +1203,7 @@ button.bookshelf-inspect:disabled {
 
 .product-book-3d__reader-controls span {
   min-width: 4.8rem;
-  color: #f8f2e5;
+  color: #25241f;
   font-size: 0.58rem;
   font-weight: 700;
   letter-spacing: 0.12em;
@@ -1208,7 +1211,7 @@ button.bookshelf-inspect:disabled {
 }
 
 .product-book-3d__reader-controls i {
-  color: rgba(248, 242, 229, 0.55);
+  color: rgba(37, 36, 31, 0.55);
   font-style: normal;
 }
 
@@ -1216,7 +1219,7 @@ button.bookshelf-inspect:disabled {
   display: inline-flex;
   width: auto;
   gap: 0.3rem;
-  border-left: 1px solid rgba(255, 250, 239, 0.23);
+  border-left: 1px solid rgba(37, 36, 31, 0.18);
   padding: 0 0.55rem;
   font-size: 0.54rem;
   font-weight: 700;

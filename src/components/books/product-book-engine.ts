@@ -44,6 +44,7 @@ const BOOK_DEPTH = 0.44;
 const COVER_THICKNESS = 0.025;
 const PAGE_WIDTH = BOOK_WIDTH - 0.28;
 const PAGE_HEIGHT = BOOK_HEIGHT - 0.24;
+const PAGE_THICKNESS = 0.008;
 const HOVER_COVER_ANGLE = 0.16;
 const ENTRY_DURATION = 0.48;
 const ENTRY_START_Y = -1.05;
@@ -599,9 +600,9 @@ export class ProductBookEngine {
       const geometry = new THREE.BoxGeometry(
         PAGE_WIDTH,
         PAGE_HEIGHT,
-        0.014,
-        32,
-        1,
+        PAGE_THICKNESS,
+        48,
+        24,
         1,
       );
       const basePositions = new Float32Array(
@@ -616,13 +617,15 @@ export class ProductBookEngine {
       sheet.receiveShadow = true;
       pivot.add(sheet);
       group.add(pivot);
-      this.pageModels.push({
+      const pageModel: PageModel = {
         pivot,
         mesh: sheet,
         basePositions,
         curlProgress: 0,
         curlDirection: 1,
-      });
+      };
+      this.pageModels.push(pageModel);
+      this.applyPageCurl(pageModel, 0, 1);
     });
   }
 
@@ -717,9 +720,21 @@ export class ProductBookEngine {
         0,
         1,
       );
-      const bend = direction * progress * 0.2 *
-        Math.sin((across * Math.PI) / 2);
-      position.setZ(index, page.basePositions[offset + 2] + bend);
+      const vertical = (page.basePositions[offset + 1] / PAGE_HEIGHT) * 2;
+      const gutterDip = -0.005 * Math.exp(-across * 7);
+      const edgeRoll = 0.014 * across ** 5;
+      const cornerLift = 0.004 * vertical ** 2 * Math.sin(Math.PI * across);
+      const turningCurl = direction * progress *
+        (0.13 * Math.sin(Math.PI * across) + 0.08 * across ** 2) *
+        (0.8 + 0.2 * Math.abs(vertical));
+      position.setZ(
+        index,
+        page.basePositions[offset + 2] +
+          gutterDip +
+          edgeRoll +
+          cornerLift +
+          turningCurl,
+      );
     }
     position.needsUpdate = true;
     page.mesh.geometry.computeVertexNormals();
