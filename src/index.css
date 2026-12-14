@@ -24,6 +24,21 @@ body {
   color: var(--foreground);
 }
 
+.site-footer {
+  background-image:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.82) 0%, rgba(255, 255, 255, 0.55) 100%),
+    url("/footerSilhoute.jpg");
+  background-position: center, center bottom;
+  background-repeat: no-repeat;
+  background-size: 100% 100%, 100% auto;
+}
+
+@media (max-width: 700px) {
+  .site-footer {
+    background-size: 100% 100%, cover;
+  }
+}
+
 @keyframes bookshelf-copy-reveal {
   from {
     opacity: 0;
@@ -668,11 +683,11 @@ button.bookshelf-inspect:disabled {
   }
 
   .bookshelf-stage {
-    min-height: 45rem;
+    min-height: 40rem;
   }
 
   .bookshelf-caption {
-    bottom: 3.5rem;
+    bottom: 2rem;
     left: 1.25rem;
     width: calc(100% - 2.5rem);
   }
@@ -696,9 +711,9 @@ button.bookshelf-inspect:disabled {
 
   .bookshelf-3d,
   .bookshelf-3d__loading {
-    top: 5rem;
+    top: 4rem;
     right: 0;
-    bottom: 21rem;
+    bottom: 18rem;
     left: 0;
   }
 
@@ -709,7 +724,7 @@ button.bookshelf-inspect:disabled {
 
   .bookshelf-stage.is-inspecting .bookshelf-caption {
     right: auto;
-    bottom: 3.5rem;
+    bottom: 2rem;
     left: 1.25rem;
     width: calc(100% - 2.5rem);
   }
@@ -758,8 +773,7 @@ button.bookshelf-inspect:disabled {
   }
 
   .bookshelf-3d__hint {
-    bottom: 0.15rem;
-    font-size: 0.48rem;
+    display: none;
   }
 
   .bookshelf-3d[data-fallback="true"] ~ .bookshelf-shelf {

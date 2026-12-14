@@ -29,14 +29,7 @@ const socialLinks = [
 export default function Footer() {
   return (
     <footer
-      className="relative isolate overflow-hidden px-6 py-12 text-black sm:px-8 sm:py-14 lg:px-12"
-      style={{
-        backgroundImage:
-          "linear-gradient(180deg, rgba(255, 255, 255, 0.82) 0%, rgba(255, 255, 255, 0.55) 100%), url('/footerSilhoute.jpg')",
-        backgroundPosition: "center, center bottom",
-        backgroundRepeat: "no-repeat",
-        backgroundSize: "100% 100%, 100% auto",
-      }}
+      className="site-footer relative isolate overflow-hidden px-6 py-12 text-black sm:px-8 sm:py-14 lg:px-12"
     >
       <div className="relative mx-auto max-w-6xl px-6 py-8 sm:px-10 sm:py-10">
         <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-[1.4fr_0.8fr_0.8fr] lg:gap-16">
