@@ -9,10 +9,30 @@ type PageModel = {
   mesh: THREE.Mesh;
 };
 
+type PageHit = {
+  index: number;
+  localX: number;
+};
+
+type PageTurn = {
+  page: number;
+  direction: 1 | -1;
+  progress: number;
+  dragging: boolean;
+  settleTo: 1 | 0;
+};
+
+type PageDrag = {
+  pointerId: number;
+  startX: number;
+  direction: 1 | -1;
+};
+
 type ProductBookCallbacks = {
   onPageChange: (page: number) => void;
   onTransitionChange: (transitioning: boolean) => void;
   onPageTurnChange: (turning: boolean) => void;
+  onBookHover: (hovered: boolean) => void;
 };
 
 const BOOK_WIDTH = 3.18;
@@ -21,6 +41,8 @@ const BOOK_DEPTH = 0.72;
 const COVER_THICKNESS = 0.09;
 const PAGE_WIDTH = BOOK_WIDTH - 0.28;
 const PAGE_HEIGHT = BOOK_HEIGHT - 0.24;
+const ENTRY_DURATION = 0.48;
+const ENTRY_START_Y = -1.05;
 
 function damp(current: number, target: number, speed: number, delta: number) {
   return current + (target - current) * (1 - Math.exp(-speed * delta));
@@ -194,6 +216,8 @@ export class ProductBookEngine {
   private readonly scene = new THREE.Scene();
   private readonly camera = new THREE.PerspectiveCamera(34, 1, 0.1, 50);
   private readonly controls: OrbitControls;
+  private readonly raycaster = new THREE.Raycaster();
+  private readonly pointer = new THREE.Vector2();
   private readonly resizeObserver: ResizeObserver;
   private readonly bookRoot = new THREE.Group();
   private readonly cursorGroup = new THREE.Group();
@@ -202,9 +226,11 @@ export class ProductBookEngine {
   private readonly textures: THREE.Texture[] = [];
   private readonly callbacks: ProductBookCallbacks;
   private readonly reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+  private entryProgress = this.reducedMotion.matches ? 1 : 0;
   private readonly targetCamera = new THREE.Vector3();
-  private readonly openCameraPosition = new THREE.Vector3(0.1, 0.1, 10.5);
-  private readonly closedCameraPosition = new THREE.Vector3(0.1, 0.08, 8.1);
+  private readonly openCameraTarget = new THREE.Vector3();
+  private readonly openCameraPosition = new THREE.Vector3(0.1, 0.5, 10.5);
+  private readonly closedCameraPosition = new THREE.Vector3(0.1, 0.42, 8.1);
   private readonly book: Book;
   private readonly pages: ReadingPage[];
   private frame = 0;
@@ -212,7 +238,8 @@ export class ProductBookEngine {
   private targetOpen = 0;
   private openProgress = 0;
   private currentPage = 0;
-  private turn: { page: number; direction: 1 | -1; progress: number } | null = null;
+  private turn: PageTurn | null = null;
+  private pageDrag: PageDrag | null = null;
   private closingPages = false;
   private closeProgress = 0;
   private closeStartRotations: number[] = [];
@@ -221,6 +248,7 @@ export class ProductBookEngine {
   private cursorY = 0;
   private cursorRotationX = 0;
   private cursorRotationY = 0;
+  private bookHovered = false;
   private manualInspection = false;
   private disposed = false;
 
@@ -262,6 +290,14 @@ export class ProductBookEngine {
 
     this.createEnvironment();
     this.createBook();
+    this.bookRoot.rotation.y = 0.4;
+    this.bookRoot.rotation.z = -0.035;
+    this.bookRoot.updateMatrixWorld(true);
+    this.openCameraTarget.copy(
+      this.bookRoot.localToWorld(
+        new THREE.Vector3(-BOOK_WIDTH / 2, 0, 0),
+      ),
+    );
     this.camera.position.copy(this.closedCameraPosition);
     this.targetCamera.set(0, 0, 0);
     this.camera.lookAt(this.targetCamera);
@@ -271,6 +307,9 @@ export class ProductBookEngine {
     this.resizeObserver.observe(container);
     this.canvas.addEventListener("pointermove", this.onPointerMove);
     this.canvas.addEventListener("pointerleave", this.onPointerLeave);
+    this.canvas.addEventListener("pointerdown", this.onPointerDown, true);
+    this.canvas.addEventListener("pointerup", this.onPointerUp, true);
+    this.canvas.addEventListener("pointercancel", this.onPointerCancel, true);
     this.frame = requestAnimationFrame(this.animate);
   }
 
@@ -288,23 +327,41 @@ export class ProductBookEngine {
     if (!open) {
       const turnWasActive = this.turn !== null;
       this.turn = null;
+      this.pageDrag = null;
+      this.manualInspection = false;
+      this.canvas.style.cursor = "default";
       if (turnWasActive) this.callbacks.onPageTurnChange(false);
       this.closingPages = this.currentPage > 0 || turnWasActive ||
         this.pageModels.some(({ pivot }) => Math.abs(pivot.rotation.y) > 0.001);
       this.closeProgress = 0;
       this.closeStartRotations = this.pageModels.map(({ pivot }) => pivot.rotation.y);
     }
+    this.setBookHovered(false);
   }
 
   nextPage() {
     if (this.targetOpen < 0.9 || this.turn || this.currentPage >= this.pages.length - 1) return;
-    this.turn = { page: this.currentPage, direction: 1, progress: 0 };
+    this.turn = {
+      page: this.currentPage,
+      direction: 1,
+      progress: 0,
+      dragging: false,
+      settleTo: 1,
+    };
+    this.controls.enabled = false;
     this.callbacks.onPageTurnChange(true);
   }
 
   previousPage() {
     if (this.targetOpen < 0.9 || this.turn || this.currentPage <= 0) return;
-    this.turn = { page: this.currentPage - 1, direction: -1, progress: 0 };
+    this.turn = {
+      page: this.currentPage - 1,
+      direction: -1,
+      progress: 0,
+      dragging: false,
+      settleTo: 1,
+    };
+    this.controls.enabled = false;
     this.callbacks.onPageTurnChange(true);
   }
 
@@ -319,6 +376,7 @@ export class ProductBookEngine {
     key.shadow.camera.top = 6;
     key.shadow.camera.bottom = -4;
     key.shadow.bias = -0.0003;
+    key.shadow.radius = 5;
     this.scene.add(key);
     const rim = new THREE.DirectionalLight(0xc6d9ee, 1.25);
     rim.position.set(5, 3, -4);
@@ -328,7 +386,7 @@ export class ProductBookEngine {
       new THREE.ShadowMaterial({ color: 0x2d2118, opacity: 0.18 }),
     );
     floor.rotation.x = -Math.PI / 2;
-    floor.position.y = -BOOK_HEIGHT / 2 - 0.48;
+    floor.position.y = -BOOK_HEIGHT / 2 - 0.62;
     floor.receiveShadow = true;
     this.scene.add(floor);
   }
@@ -510,33 +568,215 @@ export class ProductBookEngine {
     this.camera.updateProjectionMatrix();
   };
 
-  private onPointerMove = (event: PointerEvent) => {
-    if (this.manualInspection) return;
+  private getPointerCoordinates(event: PointerEvent) {
     const bounds = this.canvas.getBoundingClientRect();
-    this.cursorX = THREE.MathUtils.clamp((event.clientX - bounds.left) / bounds.width * 2 - 1, -1, 1);
-    this.cursorY = THREE.MathUtils.clamp((event.clientY - bounds.top) / bounds.height * 2 - 1, -1, 1);
+    if (!bounds.width || !bounds.height) return false;
+    this.pointer.set(
+      THREE.MathUtils.clamp(((event.clientX - bounds.left) / bounds.width) * 2 - 1, -1, 1),
+      THREE.MathUtils.clamp(-((event.clientY - bounds.top) / bounds.height) * 2 + 1, -1, 1),
+    );
+    return true;
   };
 
-  private onPointerLeave = () => {
-    this.cursorX = 0;
-    this.cursorY = 0;
-  };
+  private getPageHit(event: PointerEvent): PageHit | null {
+    if (!this.getPointerCoordinates(event)) return null;
+    this.scene.updateMatrixWorld(true);
+    this.camera.updateMatrixWorld(true);
+    this.raycaster.setFromCamera(this.pointer, this.camera);
+    const intersections = this.raycaster.intersectObjects(
+      this.pageModels.map(({ mesh }) => mesh),
+      false,
+    );
+    const hit = intersections[0];
+    if (!hit) return null;
+    const index = this.pageModels.findIndex(({ mesh }) => mesh === hit.object);
+    if (index < 0) return null;
+    const localPoint = this.bookRoot.worldToLocal(hit.point.clone());
+    return { index, localX: localPoint.x };
+  }
 
-  private updateTurn(delta: number) {
-    if (!this.turn || this.closingPages) return;
-    this.turn.progress = Math.min(1, this.turn.progress + delta / (this.reducedMotion.matches ? 0.06 : 0.62));
+  private pageDirectionForHit(hit: PageHit): 1 | -1 | null {
+    if (
+      hit.localX > -BOOK_WIDTH / 2 &&
+      hit.index === this.currentPage &&
+      this.currentPage < this.pages.length - 1
+    ) {
+      return 1;
+    }
+    if (
+      hit.localX <= -BOOK_WIDTH / 2 &&
+      hit.index === this.currentPage - 1 &&
+      this.currentPage > 0
+    ) {
+      return -1;
+    }
+    return null;
+  }
+
+  private setBookHovered(hovered: boolean) {
+    if (this.bookHovered === hovered) return;
+    this.bookHovered = hovered;
+    this.callbacks.onBookHover(hovered);
+  }
+
+  private applyTurnPose() {
+    if (!this.turn) return;
     const eased = this.turn.progress < 0.5
       ? 4 * this.turn.progress ** 3
       : 1 - (-2 * this.turn.progress + 2) ** 3 / 2;
-    const page = this.pageModels[this.turn.page];
     const initial = this.turn.direction === 1 ? 0 : -Math.PI;
     const final = this.turn.direction === 1 ? -Math.PI : 0;
-    page.pivot.rotation.y = THREE.MathUtils.lerp(initial, final, eased);
-    if (this.turn.progress === 1) {
+    this.pageModels[this.turn.page].pivot.rotation.y = THREE.MathUtils.lerp(
+      initial,
+      final,
+      eased,
+    );
+  }
+
+  private onPointerDown = (event: PointerEvent) => {
+    if (
+      event.button !== 0 ||
+      this.targetOpen < 0.9 ||
+      this.transitioning ||
+      this.turn ||
+      this.closingPages
+    ) {
+      return;
+    }
+    const hit = this.getPageHit(event);
+    const direction = hit && this.pageDirectionForHit(hit);
+    if (!hit || !direction) return;
+
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    this.pageDrag = {
+      pointerId: event.pointerId,
+      startX: event.clientX,
+      direction,
+    };
+    this.turn = {
+      page: hit.index,
+      direction,
+      progress: 0,
+      dragging: true,
+      settleTo: 0,
+    };
+    this.controls.enabled = false;
+    this.manualInspection = true;
+    this.canvas.style.cursor = "grabbing";
+    this.callbacks.onPageTurnChange(true);
+    this.canvas.setPointerCapture(event.pointerId);
+  };
+
+  private onPointerUp = (event: PointerEvent) => {
+    if (!this.pageDrag || this.pageDrag.pointerId !== event.pointerId || !this.turn) return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    this.turn.dragging = false;
+    this.turn.settleTo = this.turn.progress >= 0.38 ? 1 : 0;
+    this.pageDrag = null;
+    this.manualInspection = false;
+    this.canvas.style.cursor = "grab";
+  };
+
+  private onPointerCancel = (event: PointerEvent) => {
+    if (!this.pageDrag || this.pageDrag.pointerId !== event.pointerId || !this.turn) return;
+    this.turn.dragging = false;
+    this.turn.settleTo = 0;
+    this.pageDrag = null;
+    this.manualInspection = false;
+    this.canvas.style.cursor = "default";
+  };
+
+  private onPointerMove = (event: PointerEvent) => {
+    if (this.pageDrag && this.turn) {
+      const bounds = this.canvas.getBoundingClientRect();
+      const movement = (event.clientX - this.pageDrag.startX) * -this.pageDrag.direction;
+      this.turn.progress = THREE.MathUtils.clamp(
+        movement / Math.max(bounds.width * 0.28, 1),
+        0,
+        0.96,
+      );
+      this.applyTurnPose();
+      return;
+    }
+
+    if (this.targetOpen >= 0.9 && !this.transitioning) {
+      const hit = this.getPageHit(event);
+      this.canvas.style.cursor =
+        hit && this.pageDirectionForHit(hit) ? "grab" : "default";
+    } else {
+      const bounds = this.canvas.getBoundingClientRect();
+      if (!this.getPointerCoordinates(event)) return;
+      this.scene.updateMatrixWorld(true);
+      this.camera.updateMatrixWorld(true);
+      this.raycaster.setFromCamera(this.pointer, this.camera);
+      const hovered =
+        this.raycaster.intersectObject(this.cursorGroup, true).length > 0;
+      this.setBookHovered(hovered);
+      this.canvas.style.cursor = hovered ? "pointer" : "default";
+      if (this.manualInspection) return;
+      this.cursorX = THREE.MathUtils.clamp(
+        ((event.clientX - bounds.left) / bounds.width) * 2 - 1,
+        -1,
+        1,
+      );
+      this.cursorY = THREE.MathUtils.clamp(
+        ((event.clientY - bounds.top) / bounds.height) * 2 - 1,
+        -1,
+        1,
+      );
+      return;
+    }
+
+    if (this.manualInspection) return;
+    const bounds = this.canvas.getBoundingClientRect();
+    this.cursorX = THREE.MathUtils.clamp(
+      ((event.clientX - bounds.left) / bounds.width) * 2 - 1,
+      -1,
+      1,
+    );
+    this.cursorY = THREE.MathUtils.clamp(
+      ((event.clientY - bounds.top) / bounds.height) * 2 - 1,
+      -1,
+      1,
+    );
+  };
+
+  private onPointerLeave = (event: PointerEvent) => {
+    this.cursorX = 0;
+    this.cursorY = 0;
+    const nextTarget = event.relatedTarget;
+    if (
+      nextTarget instanceof Element &&
+      nextTarget.closest(".product-book-3d__open")
+    ) {
+      return;
+    }
+    this.setBookHovered(false);
+    if (!this.pageDrag) this.canvas.style.cursor = "default";
+  };
+
+  private updateTurn(delta: number) {
+    if (!this.turn || this.closingPages || this.turn.dragging) return;
+    const speed = this.reducedMotion.matches ? 20 : 2.4;
+    this.turn.progress = THREE.MathUtils.clamp(
+      this.turn.progress +
+        delta * speed * (this.turn.settleTo === 1 ? 1 : -1),
+      0,
+      1,
+    );
+    this.applyTurnPose();
+    if (this.turn.settleTo === 1 && this.turn.progress === 1) {
       this.currentPage += this.turn.direction;
       this.callbacks.onPageChange(this.currentPage);
       this.turn = null;
       this.callbacks.onPageTurnChange(false);
+      this.controls.enabled = this.targetOpen > 0.9;
+    } else if (this.turn.settleTo === 0 && this.turn.progress === 0) {
+      this.turn = null;
+      this.callbacks.onPageTurnChange(false);
+      this.controls.enabled = this.targetOpen > 0.9;
     }
   }
 
@@ -564,11 +804,13 @@ export class ProductBookEngine {
     this.frame = requestAnimationFrame(this.animate);
     const delta = Math.min(Math.max((time - this.lastTime) / 1000, 0), 0.05);
     this.lastTime = time;
+    this.entryProgress = Math.min(1, this.entryProgress + delta / ENTRY_DURATION);
+    const entryEase = 1 - (1 - this.entryProgress) ** 3;
     this.openProgress = damp(this.openProgress, this.targetOpen, this.reducedMotion.matches ? 60 : 5.2, delta);
     const open = this.openProgress;
-    this.frontCoverPivot.rotation.y = -open * Math.PI * 0.78;
-    const floatAmount = this.reducedMotion.matches ? 0 : Math.sin(time * 0.00065) * 0.035;
-    this.bookRoot.position.y = floatAmount;
+    this.frontCoverPivot.rotation.y = -open * Math.PI;
+    const floatAmount = this.reducedMotion.matches ? 0 : Math.sin(time * 0.00065) * 0.07;
+    this.bookRoot.position.y = ENTRY_START_Y * (1 - entryEase) + floatAmount;
     if (!this.manualInspection) {
       const motionScale = this.reducedMotion.matches ? 0 : 1;
       this.cursorRotationY = damp(this.cursorRotationY, this.cursorX * 0.16 * motionScale, 5.5, delta);
@@ -579,10 +821,15 @@ export class ProductBookEngine {
       const idleYaw = this.reducedMotion.matches
         ? 0
         : Math.sin(time * 0.0003) * 0.065;
-      this.bookRoot.rotation.y = 0.2 + idleYaw;
+      this.bookRoot.rotation.y = 0.4 + idleYaw;
     }
     if (this.transitioning) {
       this.camera.position.lerpVectors(this.closedCameraPosition, this.openCameraPosition, open);
+      this.controls.target.lerpVectors(
+        this.targetCamera,
+        this.openCameraTarget,
+        open,
+      );
     }
     this.controls.update();
     this.updateClosingPages(delta);
@@ -596,6 +843,11 @@ export class ProductBookEngine {
       this.camera.position.lerpVectors(
         this.closedCameraPosition,
         this.openCameraPosition,
+        this.targetOpen,
+      );
+      this.controls.target.lerpVectors(
+        this.targetCamera,
+        this.openCameraTarget,
         this.targetOpen,
       );
       this.transitioning = false;
@@ -613,6 +865,9 @@ export class ProductBookEngine {
     this.resizeObserver.disconnect();
     this.canvas.removeEventListener("pointermove", this.onPointerMove);
     this.canvas.removeEventListener("pointerleave", this.onPointerLeave);
+    this.canvas.removeEventListener("pointerdown", this.onPointerDown, true);
+    this.canvas.removeEventListener("pointerup", this.onPointerUp, true);
+    this.canvas.removeEventListener("pointercancel", this.onPointerCancel, true);
     this.controls.dispose();
     const geometries = new Set<THREE.BufferGeometry>();
     const materials = new Set<THREE.Material>();
