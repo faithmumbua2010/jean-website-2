@@ -80,7 +80,7 @@ export const books: Book[] = [
       front: { x: 0.512, y: 0, width: 0.488, height: 1 },
     },
     jacketColor: "#51483a",
-    spineColor: "#365c59",
+    spineColor: "#51483a",
     inkColor: "#f3ead7",
     amazonUrl: "https://amazon.ca/dp/B0FSZ1KQ1F",
     readingPages: [
