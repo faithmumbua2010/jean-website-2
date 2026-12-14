@@ -67,25 +67,6 @@ export default function BookDetail() {
               “{book.quote}”
             </blockquote>
 
-            <dl className="mt-8 grid grid-cols-2 gap-x-6 gap-y-5 border-y border-black/15 py-6 text-sm">
-              <div>
-                <dt className="text-[0.56rem] font-bold uppercase tracking-[0.14em] text-[#777164]">Edition</dt>
-                <dd className="mt-1 font-medium text-[#34312c]">{book.edition}</dd>
-              </div>
-              <div>
-                <dt className="text-[0.56rem] font-bold uppercase tracking-[0.14em] text-[#777164]">Format</dt>
-                <dd className="mt-1 font-medium text-[#34312c]">{book.format}</dd>
-              </div>
-              <div>
-                <dt className="text-[0.56rem] font-bold uppercase tracking-[0.14em] text-[#777164]">Publication</dt>
-                <dd className="mt-1 font-medium text-[#34312c]">{book.publicationInfo}</dd>
-              </div>
-              <div>
-                <dt className="text-[0.56rem] font-bold uppercase tracking-[0.14em] text-[#777164]">Availability</dt>
-                <dd className="mt-1 font-medium text-[#34312c]">{book.availability}</dd>
-              </div>
-            </dl>
-
             <div className="mt-9 flex flex-wrap gap-3">
               <a
                 href={book.amazonUrl}

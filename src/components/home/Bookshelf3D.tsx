@@ -11,6 +11,7 @@ type Bookshelf3DProps = {
   onSelect: (index: number) => void;
   onModeChange?: (mode: BookshelfMode) => void;
   inspectRequest: number;
+  onFallbackInspect: () => void;
 };
 
 const MYSTERY_PALETTE = {
@@ -25,6 +26,7 @@ export default function Bookshelf3D({
   onSelect,
   onModeChange,
   inspectRequest,
+  onFallbackInspect,
 }: Bookshelf3DProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const actionButtonRef = useRef<HTMLButtonElement>(null);
@@ -89,24 +91,17 @@ export default function Bookshelf3D({
     engineRef.current?.setActiveIndex(activeIndex);
   }, [activeIndex]);
 
-  const setFallbackMode = (nextMode: BookshelfMode) => {
-    setMode(nextMode);
-    onModeChangeRef.current?.(nextMode);
-  };
-
   const inspectActiveBook = () => {
     if (engineRef.current) {
       engineRef.current.focusActiveBook();
     } else {
-      setFallbackMode("inspect");
+      onFallbackInspect();
     }
   };
 
   const returnToShelf = () => {
     if (engineRef.current) {
       engineRef.current.returnToShelf();
-    } else {
-      setFallbackMode("browse");
     }
   };
 
@@ -126,9 +121,6 @@ export default function Bookshelf3D({
     >
       <p className="bookshelf-3d__message" role="status" hidden={!message}>
         {message}
-      </p>
-      <p className="bookshelf-3d__fallback-message" role="status">
-        WebGL is unavailable. Showing selectable cover previews.
       </p>
 
       {mode !== "browse" && (

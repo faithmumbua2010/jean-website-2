@@ -1,11 +1,13 @@
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight, ArrowUpRight } from "lucide-react";
+import { useNavigate } from "react-router";
 import { books } from "@/data/books";
 import type { BookshelfMode } from "@/components/home/bookshelf-engine";
 
 const Bookshelf3D = lazy(() => import("@/components/home/Bookshelf3D"));
 
 export default function Books() {
+  const navigate = useNavigate();
   const sectionRef = useRef<HTMLElement>(null);
   const [hasEntered, setHasEntered] = useState(false);
   const [activeIndex, setActiveIndex] = useState(0);
@@ -47,10 +49,6 @@ export default function Books() {
             <span aria-hidden="true" />
             <p>Stories that carry us home</p>
           </div>
-          <div className="bookshelf-topline__count">
-            <span>{String(volumeCount).padStart(2, "0")} volumes</span>
-            <span>01 continuous shelf</span>
-          </div>
         </header>
 
         <div
@@ -74,13 +72,6 @@ export default function Books() {
             }
           }}
         >
-          <p className="bookshelf-status">
-            <span aria-hidden="true" />
-            {bookshelfMode === "browse"
-              ? "02 titles ready · 01 mystery volume"
-              : "Inspecting volume · rotate and zoom"}
-          </p>
-
           <div className="bookshelf-caption" aria-live="polite" aria-atomic="true">
             <div className="bookshelf-caption__content" key={activeIndex}>
               <p className="bookshelf-caption__index">
@@ -125,6 +116,9 @@ export default function Books() {
               onSelect={setActiveIndex}
               onModeChange={setBookshelfMode}
               inspectRequest={inspectRequest}
+              onFallbackInspect={() => {
+                if (activeBook) navigate(`/books/${activeBook.slug}`);
+              }}
             />
           </Suspense>
 
@@ -168,7 +162,7 @@ export default function Books() {
           </div>
           <p>
             {bookshelfMode === "browse"
-              ? "Select to inspect · Use arrow keys"
+              ? "Select to inspect"
               : "Return to bookshelf or view this title"}
           </p>
         </div>

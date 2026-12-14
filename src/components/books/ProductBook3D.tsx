@@ -52,12 +52,7 @@ export default function ProductBook3D({ book }: ProductBook3DProps) {
     <div className="product-book-3d" ref={containerRef} data-fallback={fallback || undefined}>
       <div className="product-book-3d__atmosphere" aria-hidden="true" />
       {fallback ? (
-        <>
-          <img className="product-book-3d__fallback" src={book.cover} alt={`${book.title} book cover`} />
-          <p className="product-book-3d__unavailable" role="status">
-            Interactive 3D reading is unavailable here. This is a cover preview.
-          </p>
-        </>
+        <img className="product-book-3d__fallback" src={book.cover} alt={`${book.title} book cover`} />
       ) : !isOpen ? (
         <button
           type="button"
@@ -83,13 +78,13 @@ export default function ProductBook3D({ book }: ProductBook3DProps) {
           </button>
         </div>
       )}
-      <p className="product-book-3d__hint">
-        {fallback
-          ? "Static cover preview"
-          : isOpen
+      {!fallback && (
+        <p className="product-book-3d__hint">
+          {isOpen
             ? "Use the arrows to turn one physical page at a time · Drag to inspect"
             : "Move your cursor to explore · Drag to inspect"}
-      </p>
+        </p>
+      )}
     </div>
   );
 }
