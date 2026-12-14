@@ -16,6 +16,7 @@ export default function ProductBook3D({ book }: ProductBook3DProps) {
   const [fallback, setFallback] = useState(false);
   const [isTransitioning, setIsTransitioning] = useState(false);
   const [isTurningPage, setIsTurningPage] = useState(false);
+  const [isBookHovered, setIsBookHovered] = useState(false);
 
   useEffect(() => {
     const container = containerRef.current;
@@ -25,6 +26,7 @@ export default function ProductBook3D({ book }: ProductBook3DProps) {
         onPageChange: setPage,
         onTransitionChange: setIsTransitioning,
         onPageTurnChange: setIsTurningPage,
+        onBookHover: setIsBookHovered,
       });
       engineRef.current = engine;
       setPageCount(engine.pageCount);
@@ -49,14 +51,19 @@ export default function ProductBook3D({ book }: ProductBook3DProps) {
   };
 
   return (
-    <div className="product-book-3d" ref={containerRef} data-fallback={fallback || undefined}>
+    <div
+      className={`product-book-3d${book.slug === "the-boy-who-refused-to-die" ? " product-book-3d--misty-horizon" : ""}`}
+      ref={containerRef}
+      data-fallback={fallback || undefined}
+      onPointerLeave={() => setIsBookHovered(false)}
+    >
       <div className="product-book-3d__atmosphere" aria-hidden="true" />
       {fallback ? (
         <img className="product-book-3d__fallback" src={book.cover} alt={`${book.title} book cover`} />
       ) : !isOpen ? (
         <button
           type="button"
-          className="product-book-3d__open"
+          className={`product-book-3d__open${isBookHovered ? " is-visible" : ""}`}
           disabled={isTransitioning}
           onClick={openBook}
         >
@@ -81,7 +88,7 @@ export default function ProductBook3D({ book }: ProductBook3DProps) {
       {!fallback && (
         <p className="product-book-3d__hint">
           {isOpen
-            ? "Use the arrows to turn one physical page at a time · Drag to inspect"
+            ? "Drag the right page left to continue · Drag the left page right to go back"
             : "Move your cursor to explore · Drag to inspect"}
         </p>
       )}
