@@ -40,7 +40,9 @@ type PointerStart = {
 
 const BOARD_THICKNESS = 0.08;
 const BOOK_DISPLAY_GAP = 0.1;
+const SHELF_EXTENSION = 8;
 const FOCUS_SCALE = 1.26;
+const FOCUS_FRAME_RATIO = 0.9;
 const FOCUS_SECONDS = 0.72;
 const RETURN_SECONDS = 0.62;
 const FOCUS_CLEARANCE_MARGIN = 0.46;
@@ -571,7 +573,7 @@ export class BookshelfEngine {
       const displayWidth = selected
         ? model.dimensions.width
         : model.dimensions.depth;
-      const x = cursor + displayWidth / 2;
+      const x = cursor + displayWidth / 2 + this.shelfWidth * 0.2;
       cursor += displayWidth + BOOK_DISPLAY_GAP;
 
       model.homePosition.set(x, model.dimensions.height / 2, 0);
@@ -840,8 +842,6 @@ export class BookshelfEngine {
     const woodTexture = makeWoodTexture(this.renderer);
     woodTexture.wrapS = THREE.RepeatWrapping;
     woodTexture.wrapT = THREE.RepeatWrapping;
-    woodTexture.repeat.set(1.6, 1);
-    woodTexture.needsUpdate = true;
     const woodMaterial = new THREE.MeshStandardMaterial({
       map: woodTexture,
       color: 0xffffff,
@@ -854,7 +854,9 @@ export class BookshelfEngine {
       roughness: 0.76,
       metalness: 0,
     });
-    const shelfWidth = this.shelfWidth + 0.94;
+    const shelfWidth = this.shelfWidth + SHELF_EXTENSION;
+    woodTexture.repeat.set(shelfWidth / 3, 1);
+    woodTexture.needsUpdate = true;
     const shelfDepth = 1.2;
 
     const shelf = new THREE.Mesh(
@@ -925,7 +927,7 @@ export class BookshelfEngine {
     const verticalFov = THREE.MathUtils.degToRad(this.camera.fov);
     const distance =
       (model.dimensions.height * FOCUS_SCALE) /
-      (2 * Math.tan(verticalFov / 2) * 0.76);
+      (2 * Math.tan(verticalFov / 2) * FOCUS_FRAME_RATIO);
     this.focusCameraPosition.set(
       this.focusCameraTarget.x - distance * 0.075,
       this.focusCameraTarget.y + distance * 0.025,
@@ -957,7 +959,8 @@ export class BookshelfEngine {
     const verticalDistance =
       (this.maxBookHeight + 0.9) / (2 * Math.tan(verticalFov / 2));
     const horizontalDistance =
-      (this.shelfWidth + 0.8) / (2 * Math.tan(horizontalFov / 2));
+      (this.shelfWidth + SHELF_EXTENSION + 0.8) /
+      (2 * Math.tan(horizontalFov / 2));
     const browseDistance = Math.max(verticalDistance, horizontalDistance) * 1.08;
     this.homeCameraTarget.set(0, this.maxBookHeight * 0.49, 0);
     this.homeCameraPosition.set(

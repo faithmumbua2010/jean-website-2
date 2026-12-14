@@ -38,9 +38,9 @@ export default function Books() {
     <section
       ref={sectionRef}
       id="books"
-      className="bg-[#e6e1d7] px-3 py-10 text-[#24231f] sm:px-6 sm:py-14 lg:px-10 lg:py-16"
+      className="bg-[#e6e1d7] py-10 text-[#24231f] sm:py-14 lg:py-16"
     >
-      <div className="bookshelf-frame mx-auto max-w-[1400px]">
+      <div className="bookshelf-frame mx-auto w-full max-w-none">
         <header className="bookshelf-topline">
           <div className="bookshelf-topline__identity">
             <p className={hasEntered ? "bookshelf-copy-revealed bookshelf-copy-eyebrow" : ""}>
