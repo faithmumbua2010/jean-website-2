@@ -65,7 +65,7 @@ export default function BookDetail() {
           Return to bookshelf
         </Link>
 
-        <div className="mt-6 grid gap-8 lg:grid-cols-[minmax(0,1.15fr)_minmax(23rem,0.85fr)] lg:items-start lg:gap-12">
+        <div className="mt-6 grid gap-8 lg:grid-cols-[minmax(0,1.3fr)_minmax(22rem,0.7fr)] lg:items-start lg:gap-12">
           <div className="order-2 lg:order-1">
             <ViewerErrorBoundary
               key={book.slug}

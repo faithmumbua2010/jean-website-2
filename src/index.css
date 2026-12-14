@@ -881,7 +881,7 @@ button.bookshelf-inspect:disabled {
 @media (min-width: 1024px) {
   .product-book-3d--misty-horizon {
     min-height: 0;
-    aspect-ratio: 1.5 / 1;
+    aspect-ratio: 1.35 / 1;
   }
 }
 

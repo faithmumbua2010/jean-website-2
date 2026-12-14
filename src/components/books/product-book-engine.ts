@@ -184,8 +184,14 @@ function createSpineTexture(book: Book, renderer: THREE.WebGLRenderer) {
   return createTexture(canvas, renderer);
 }
 
-function createPaperMaterial(color = "#f4ecdc") {
-  return new THREE.MeshStandardMaterial({ color, roughness: 0.94, metalness: 0 });
+function createPaperMaterial(color = "#ffffff") {
+  return new THREE.MeshStandardMaterial({
+    color,
+    roughness: 0.94,
+    metalness: 0,
+    emissive: color,
+    emissiveIntensity: 0.08,
+  });
 }
 
 function fitTextureToCover(
@@ -543,7 +549,7 @@ export class ProductBookEngine {
       this.textures.push(front, reverse);
       const pivot = new THREE.Group();
       pivot.position.set(-BOOK_WIDTH / 2 + 0.14, 0, BOOK_DEPTH / 2 - COVER_THICKNESS - index * 0.012);
-      const edge = createPaperMaterial("#e7dac4");
+      const edge = createPaperMaterial("#ffffff");
       const sheet = new THREE.Mesh(
         new THREE.BoxGeometry(PAGE_WIDTH, PAGE_HEIGHT, 0.014),
         [edge, edge, edge, edge, new THREE.MeshStandardMaterial({ map: front, roughness: 0.91 }), new THREE.MeshStandardMaterial({ map: reverse, roughness: 0.91 })],
