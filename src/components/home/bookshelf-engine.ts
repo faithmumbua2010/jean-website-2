@@ -42,7 +42,6 @@ type PointerStart = {
 
 const BOARD_THICKNESS = 0.055;
 const BOOK_DISPLAY_GAP = 0.1;
-const SIDE_BOOK_YAW = Math.PI / 3;
 const SHELF_EXTENSION = 8;
 const FOCUS_SCALE = 1.26;
 const FOCUS_FRAME_RATIO = 0.9;
@@ -525,28 +524,39 @@ export class BookshelfEngine {
       activeModel,
       ...this.models.filter((model) => model !== activeModel),
     ];
-    const displayWidth = (model: BookModel) => {
-      if (model === activeModel) return model.dimensions.width;
-      return (
-        model.dimensions.width * Math.cos(SIDE_BOOK_YAW) +
-        model.dimensions.depth * Math.sin(SIDE_BOOK_YAW)
-      );
-    };
+    const spineWidths = this.models.reduce(
+      (total, model) => total + model.dimensions.depth,
+      0,
+    );
+    const widestCoverExtra = Math.max(
+      ...this.models.map(
+        (model) => model.dimensions.width - model.dimensions.depth,
+      ),
+    );
+    this.shelfWidth =
+      spineWidths +
+      widestCoverExtra +
+      BOOK_DISPLAY_GAP * Math.max(0, this.models.length - 1);
     const rowWidth = displayOrder.reduce(
-      (total, model) => total + displayWidth(model),
+      (total, model) =>
+        total +
+        (model === activeModel
+          ? model.dimensions.width
+          : model.dimensions.depth),
       0,
     ) + BOOK_DISPLAY_GAP * Math.max(0, displayOrder.length - 1);
-    this.shelfWidth = rowWidth;
     let cursor = -rowWidth / 2;
 
     displayOrder.forEach((model) => {
       const selected = model === activeModel;
-      const modelDisplayWidth = displayWidth(model);
-      const x = cursor + modelDisplayWidth / 2 + this.shelfWidth * 0.2;
-      cursor += modelDisplayWidth + BOOK_DISPLAY_GAP;
+      const displayWidth = selected
+        ? model.dimensions.width
+        : model.dimensions.depth;
+      const x = cursor + displayWidth / 2 + this.shelfWidth * 0.2;
+      cursor += displayWidth + BOOK_DISPLAY_GAP;
 
       model.homePosition.set(x, model.dimensions.height / 2, 0);
-      model.homeYaw = selected ? 0 : SIDE_BOOK_YAW;
+      model.homeYaw = selected ? 0 : Math.PI / 2;
       model.homeQuaternion.setFromEuler(
         new THREE.Euler(0, model.homeYaw, 0),
       );

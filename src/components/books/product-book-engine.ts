@@ -230,7 +230,7 @@ export class ProductBookEngine {
   private readonly targetCamera = new THREE.Vector3();
   private readonly openCameraTarget = new THREE.Vector3();
   private readonly openCameraPosition = new THREE.Vector3(0.1, 0.5, 10.5);
-  private readonly closedCameraPosition = new THREE.Vector3(0.1, 0.42, 8.1);
+  private readonly closedCameraPosition = new THREE.Vector3(0.1, 0.52, 8.6);
   private readonly book: Book;
   private readonly pages: ReadingPage[];
   private frame = 0;
@@ -299,7 +299,7 @@ export class ProductBookEngine {
       ),
     );
     this.camera.position.copy(this.closedCameraPosition);
-    this.targetCamera.set(0, 0, 0);
+    this.targetCamera.set(0, 0.1, 0);
     this.camera.lookAt(this.targetCamera);
     this.controls.target.copy(this.targetCamera);
     this.controls.update();
