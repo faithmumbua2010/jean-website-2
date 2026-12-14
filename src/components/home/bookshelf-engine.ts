@@ -1,7 +1,8 @@
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
-import type { Book, CoverWrapPanel } from "@/data/books";
+import { cropCoverWrapTexture } from "@/components/books/cover-textures";
+import type { Book } from "@/data/books";
 
 export type BookshelfMode = "browse" | "focusing" | "inspect" | "returning";
 
@@ -343,27 +344,6 @@ function fitCoverTexture(
     texture.offset.y = (1 - texture.repeat.y) / 2;
   }
   texture.needsUpdate = true;
-}
-
-/**
- * Maps one printed panel from a full-jacket source onto the corresponding
- * physical hardcover surface. Texture repeats give each panel independent UV
- * bounds while keeping all three panels sourced from the same supplied image.
- */
-function cropWrapTexture(
-  source: THREE.Texture,
-  panel: CoverWrapPanel,
-  renderer: THREE.WebGLRenderer,
-) {
-  const texture = source.clone();
-  texture.colorSpace = THREE.SRGBColorSpace;
-  texture.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
-  texture.wrapS = THREE.ClampToEdgeWrapping;
-  texture.wrapT = THREE.ClampToEdgeWrapping;
-  texture.repeat.set(panel.width, panel.height);
-  texture.offset.set(panel.x, 1 - panel.y - panel.height);
-  texture.needsUpdate = true;
-  return texture;
 }
 
 function dimensionsFor(index: number): Dimensions {
@@ -771,17 +751,17 @@ export class BookshelfEngine {
             return;
           }
           if (book.coverWrap) {
-            const front = cropWrapTexture(
+            const front = cropCoverWrapTexture(
               texture,
               book.coverWrap.front,
               this.renderer,
             );
-            const back = cropWrapTexture(
+            const back = cropCoverWrapTexture(
               texture,
               book.coverWrap.back,
               this.renderer,
             );
-            const spine = cropWrapTexture(
+            const spine = cropCoverWrapTexture(
               texture,
               book.coverWrap.spine,
               this.renderer,

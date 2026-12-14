@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
+import { cropCoverWrapTexture } from "@/components/books/cover-textures";
 import type { Book, ReadingPage } from "@/data/books";
 
 type PageModel = {
@@ -352,12 +353,22 @@ export class ProductBookEngine {
     backCover.receiveShadow = true;
     group.add(backCover);
 
-    const backTexture = createBackTexture(this.book, this.renderer);
-    const spineTexture = createSpineTexture(this.book, this.renderer);
-    this.textures.push(backTexture, spineTexture);
+    const backTexture = this.book.coverWrap
+      ? null
+      : createBackTexture(this.book, this.renderer);
+    const spineTexture = this.book.coverWrap
+      ? null
+      : createSpineTexture(this.book, this.renderer);
+    if (backTexture) this.textures.push(backTexture);
+    if (spineTexture) this.textures.push(spineTexture);
+    const backArtworkMaterial = new THREE.MeshPhysicalMaterial({
+      map: backTexture,
+      roughness: 0.76,
+      clearcoat: 0.03,
+    });
     const backArtwork = new THREE.Mesh(
       new THREE.PlaneGeometry(BOOK_WIDTH - 0.12, BOOK_HEIGHT - 0.12),
-      new THREE.MeshPhysicalMaterial({ map: backTexture, roughness: 0.76, clearcoat: 0.03 }),
+      backArtworkMaterial,
     );
     backArtwork.position.z = -BOOK_DEPTH / 2 - COVER_THICKNESS / 2 - 0.003;
     backArtwork.rotation.y = Math.PI;
@@ -370,9 +381,13 @@ export class ProductBookEngine {
     spine.position.x = -BOOK_WIDTH / 2 + 0.055;
     spine.castShadow = true;
     group.add(spine);
+    const spineArtworkMaterial = new THREE.MeshStandardMaterial({
+      map: spineTexture,
+      roughness: 0.78,
+    });
     const spineArtwork = new THREE.Mesh(
       new THREE.PlaneGeometry(BOOK_DEPTH - 0.05, BOOK_HEIGHT - 0.1),
-      new THREE.MeshStandardMaterial({ map: spineTexture, roughness: 0.78 }),
+      spineArtworkMaterial,
     );
     spineArtwork.position.x = -BOOK_WIDTH / 2 - 0.024;
     spineArtwork.rotation.y = -Math.PI / 2;
@@ -387,10 +402,22 @@ export class ProductBookEngine {
     group.add(block);
 
     this.createPages(group);
-    this.createFrontCover(group, coverGeometry, coverMaterial);
+    this.createFrontCover(
+      group,
+      coverGeometry,
+      coverMaterial,
+      backArtworkMaterial,
+      spineArtworkMaterial,
+    );
   }
 
-  private createFrontCover(group: THREE.Group, coverGeometry: THREE.BufferGeometry, coverMaterial: THREE.Material) {
+  private createFrontCover(
+    group: THREE.Group,
+    coverGeometry: THREE.BufferGeometry,
+    coverMaterial: THREE.Material,
+    backMaterial: THREE.MeshPhysicalMaterial,
+    spineMaterial: THREE.MeshStandardMaterial,
+  ) {
     this.frontCoverPivot.position.set(-BOOK_WIDTH / 2, 0, 0);
     group.add(this.frontCoverPivot);
     const frontCover = new THREE.Mesh(coverGeometry, coverMaterial);
@@ -407,16 +434,44 @@ export class ProductBookEngine {
     artwork.position.set(BOOK_WIDTH / 2, 0, BOOK_DEPTH / 2 + COVER_THICKNESS / 2 + 0.004);
     artwork.castShadow = true;
     this.frontCoverPivot.add(artwork);
-    new THREE.TextureLoader().load(
-      this.book.cover,
-      (texture) => {
-        if (this.disposed) return texture.dispose();
-        fitTextureToCover(texture, BOOK_WIDTH / BOOK_HEIGHT, this.renderer);
-        frontMaterial.map = texture;
+    const loader = new THREE.TextureLoader();
+    const coverWrap = this.book.coverWrap;
+    if (coverWrap) {
+      loader.load(coverWrap.source, (source) => {
+        if (this.disposed) return source.dispose();
+        const front = cropCoverWrapTexture(
+          source,
+          coverWrap.front,
+          this.renderer,
+        );
+        const back = cropCoverWrapTexture(
+          source,
+          coverWrap.back,
+          this.renderer,
+        );
+        const spine = cropCoverWrapTexture(
+          source,
+          coverWrap.spine,
+          this.renderer,
+        );
+        frontMaterial.map = front;
+        backMaterial.map = back;
+        spineMaterial.map = spine;
         frontMaterial.needsUpdate = true;
-        this.textures.push(texture);
-      },
-    );
+        backMaterial.needsUpdate = true;
+        spineMaterial.needsUpdate = true;
+        this.textures.push(source, front, back, spine);
+      });
+      return;
+    }
+
+    loader.load(this.book.cover, (texture) => {
+      if (this.disposed) return texture.dispose();
+      fitTextureToCover(texture, BOOK_WIDTH / BOOK_HEIGHT, this.renderer);
+      frontMaterial.map = texture;
+      frontMaterial.needsUpdate = true;
+      this.textures.push(texture);
+    });
   }
 
   private createPages(group: THREE.Group) {
