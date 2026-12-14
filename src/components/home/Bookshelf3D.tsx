@@ -9,6 +9,7 @@ type Bookshelf3DProps = {
   books: Book[];
   activeIndex: number;
   onSelect: (index: number) => void;
+  onOpenBook: (index: number) => void;
   onModeChange?: (mode: BookshelfMode) => void;
   inspectRequest: number;
   onFallbackInspect: () => void;
@@ -24,6 +25,7 @@ export default function Bookshelf3D({
   books,
   activeIndex,
   onSelect,
+  onOpenBook,
   onModeChange,
   inspectRequest,
   onFallbackInspect,
@@ -33,6 +35,7 @@ export default function Bookshelf3D({
   const engineRef = useRef<BookshelfEngine | null>(null);
   const activeIndexRef = useRef(activeIndex);
   const onSelectRef = useRef(onSelect);
+  const onOpenBookRef = useRef(onOpenBook);
   const onModeChangeRef = useRef(onModeChange);
   const [message, setMessage] = useState("");
   const [mode, setMode] = useState<BookshelfMode>("browse");
@@ -45,8 +48,9 @@ export default function Bookshelf3D({
   useEffect(() => {
     activeIndexRef.current = activeIndex;
     onSelectRef.current = onSelect;
+    onOpenBookRef.current = onOpenBook;
     onModeChangeRef.current = onModeChange;
-  }, [activeIndex, onModeChange, onSelect]);
+  }, [activeIndex, onModeChange, onOpenBook, onSelect]);
 
   useEffect(() => {
     const container = containerRef.current;
@@ -59,6 +63,7 @@ export default function Bookshelf3D({
         activeIndexRef.current,
         {
           onSelect: (index) => onSelectRef.current(index),
+          onOpenBook: (index) => onOpenBookRef.current(index),
           onModeChange: (nextMode) => {
             const restoreFocus =
               actionButtonRef.current === document.activeElement;
@@ -168,8 +173,11 @@ export default function Bookshelf3D({
                 backgroundColor: selected ? palette.jacket : palette.spine,
                 color: palette.ink,
               }}
-              aria-label={`Select ${book?.title ?? "coming soon"}`}
-              onClick={() => onSelect(volumeIndex)}
+              aria-label={book ? `Open ${book.title}` : "Select coming soon volume"}
+              onClick={() => {
+                onSelect(volumeIndex);
+                if (book) onOpenBook(volumeIndex);
+              }}
             >
               {selected && book ? (
                 <img src={book.cover} alt="" />

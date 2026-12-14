@@ -7,6 +7,7 @@ export type BookshelfMode = "browse" | "focusing" | "inspect" | "returning";
 
 type EngineCallbacks = {
   onSelect: (index: number) => void;
+  onOpenBook: (index: number) => void;
   onModeChange: (mode: BookshelfMode) => void;
   onTextureError: (message: string) => void;
 };
@@ -1031,10 +1032,9 @@ export class BookshelfEngine {
     this.setPointer(event);
     const index = this.raycastBook();
     if (index !== null) {
-      // Selecting a volume updates the editorial panel. Pulling it forward is
-      // deliberately a separate action so the shelf stays browsable.
       this.activeIndex = index;
       this.callbacks.onSelect(index);
+      this.callbacks.onOpenBook(index);
     }
   };
 

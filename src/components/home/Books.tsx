@@ -54,7 +54,7 @@ export default function Books() {
         <div
           className={`bookshelf-stage${bookshelfMode !== "browse" ? " is-inspecting" : ""}`}
           role="region"
-          aria-label="Interactive 3D bookshelf. Select a book to inspect it, drag to rotate, or use the arrow keys to browse."
+          aria-label="Interactive 3D bookshelf. Click a book to view it, or use the arrow keys to browse."
           tabIndex={0}
           onKeyDown={(event) => {
             if (
@@ -114,6 +114,10 @@ export default function Books() {
               books={books}
               activeIndex={activeIndex}
               onSelect={setActiveIndex}
+              onOpenBook={(index) => {
+                const book = books[index];
+                if (book) navigate(`/books/${book.slug}`);
+              }}
               onModeChange={setBookshelfMode}
               inspectRequest={inspectRequest}
               onFallbackInspect={() => {

@@ -2,6 +2,7 @@ import { lazy, Suspense } from "react";
 import { ArrowLeft, ExternalLink } from "lucide-react";
 import { Link, useParams } from "react-router";
 import { getBook } from "@/data/books";
+import { bookReviews } from "@/data/book-reviews";
 
 const ProductBook3D = lazy(() => import("@/components/books/ProductBook3D"));
 
@@ -19,6 +20,8 @@ export default function BookDetail() {
       </main>
     );
   }
+
+  const reviews = bookReviews[book.slug] ?? [];
 
   return (
     <main className="min-h-[calc(100vh-96px)] bg-[#e7e1d6] px-4 py-7 text-[#25241f] sm:px-8 sm:py-10 lg:px-10">
@@ -62,31 +65,58 @@ export default function BookDetail() {
             <p className="mt-6 max-w-xl text-lg leading-8 text-[#3e3b34]/85">
               {book.description}
             </p>
-
-            <blockquote className="mt-7 border-l-2 border-[#9e3722] pl-5 font-serif text-xl italic leading-8 text-[#54483e]">
+            <section className="book-detail-excerpt mt-8" aria-labelledby="book-excerpt-heading">
+              <p id="book-excerpt-heading" className="book-detail-section-label">
+                Excerpt
+              </p>
+              <div className="book-detail-excerpt__copy">
+                {book.synopsis.map((paragraph) => (
+                  <p key={paragraph}>{paragraph}</p>
+                ))}
+              </div>
+            </section>
+            <blockquote className="book-detail-quote">
               “{book.quote}”
             </blockquote>
 
-            <div className="mt-9 flex flex-wrap gap-3">
+            <div className="book-detail-links">
               <a
                 href={book.amazonUrl}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex items-center gap-2 bg-[#9e3722] px-6 py-3.5 text-sm font-bold uppercase tracking-[0.1em] text-white transition-colors hover:bg-[#762716]"
+                className="book-detail-link-row"
               >
-                {book.price}
-                <ExternalLink className="h-4 w-4" aria-hidden="true" />
+                <span>{book.format}</span>
+                <span className="book-detail-link-row__action">
+                  {book.price}
+                  <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                </span>
               </a>
-              <Link
-                to={`/books/${book.slug}/excerpt`}
-                className="inline-flex items-center gap-2 border border-[#11171f]/40 px-6 py-3.5 text-sm font-bold uppercase tracking-[0.1em] text-[#11171f] transition-colors hover:border-[#11171f] hover:bg-black/5"
-              >
-                Read an excerpt
-              </Link>
             </div>
           </div>
 
         </div>
+
+        {reviews.length ? (
+          <section className="book-detail-reviews" aria-labelledby="book-reviews-heading">
+            <p className="book-detail-section-label">Praise</p>
+            <h2 id="book-reviews-heading" className="sr-only">
+              Reader reviews for {book.title}
+            </h2>
+            <div className="book-detail-reviews__grid">
+              {reviews.map((review) => (
+                <article className="book-detail-review" key={review.reader}>
+                  <span className="book-detail-review__mark" aria-hidden="true">
+                    “
+                  </span>
+                  <p className="book-detail-review__reader">{review.reader}</p>
+                  <blockquote>{review.quote}</blockquote>
+                  <p className="book-detail-review__source">Amazon reader review</p>
+                </article>
+              ))}
+            </div>
+          </section>
+        ) : null}
       </section>
     </main>
   );

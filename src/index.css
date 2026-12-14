@@ -846,6 +846,125 @@ button.bookshelf-inspect:disabled {
   background: transparent;
 }
 
+.book-detail-section-label {
+  margin: 0;
+  border-top: 1px solid rgba(37, 36, 31, 0.3);
+  padding-top: 0.55rem;
+  color: #736d60;
+  font-size: 0.58rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.book-detail-excerpt__copy {
+  display: grid;
+  gap: 0.8rem;
+  padding: 1rem 0 0;
+  color: rgba(37, 36, 31, 0.84);
+  font-size: 0.94rem;
+  line-height: 1.7;
+}
+
+.book-detail-excerpt__copy p {
+  margin: 0;
+}
+
+.book-detail-quote {
+  margin: 1.5rem 0 0;
+  border-left: 2px solid #9e3722;
+  padding-left: 1rem;
+  color: #54483e;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 1.1rem;
+  font-style: italic;
+  line-height: 1.55;
+}
+
+.book-detail-links {
+  margin-top: 1.8rem;
+  border-top: 1px dotted rgba(37, 36, 31, 0.3);
+}
+
+.book-detail-link-row {
+  display: flex;
+  min-height: 2.8rem;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  border-bottom: 1px dotted rgba(37, 36, 31, 0.3);
+  color: #39372f;
+  font-size: 0.75rem;
+  text-decoration: none;
+  transition: color 160ms ease;
+}
+
+.book-detail-link-row:hover {
+  color: #9e3722;
+}
+
+.book-detail-link-row__action {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.book-detail-reviews {
+  margin-top: clamp(3rem, 7vw, 6rem);
+  border-top: 1px solid rgba(37, 36, 31, 0.3);
+  padding-top: 0.65rem;
+}
+
+.book-detail-reviews__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 2rem;
+  margin-top: 1.3rem;
+}
+
+.book-detail-review {
+  display: flex;
+  min-height: 14rem;
+  flex-direction: column;
+  border-bottom: 1px dotted rgba(37, 36, 31, 0.35);
+  padding: 1.35rem 0 1.5rem;
+}
+
+.book-detail-review__mark {
+  color: #343229;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 2.8rem;
+  line-height: 0.9;
+}
+
+.book-detail-review__reader {
+  margin: 1.1rem 0 0;
+  color: #51483a;
+  font-size: 0.58rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-decoration: underline;
+  text-underline-offset: 0.2rem;
+  text-transform: uppercase;
+}
+
+.book-detail-review blockquote {
+  margin: 1rem 0 0;
+  color: rgba(37, 36, 31, 0.88);
+  font-size: 0.92rem;
+  line-height: 1.65;
+}
+
+.book-detail-review__source {
+  margin: 1.15rem 0 0;
+  color: #777164;
+  font-size: 0.58rem;
+  font-style: italic;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+
 .product-book-3d__canvas {
   position: absolute;
   inset: 0;
@@ -981,6 +1100,14 @@ button.bookshelf-inspect:disabled {
 }
 
 @media (max-width: 650px) {
+  .book-detail-reviews__grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .book-detail-review {
+    min-height: 0;
+  }
+
   .product-book-3d {
     min-height: 31rem;
   }

@@ -520,6 +520,12 @@ export class ProductBookEngine {
       this.cursorRotationX = damp(this.cursorRotationX, -this.cursorY * 0.075 * motionScale, 5.5, delta);
     }
     this.cursorGroup.rotation.set(this.cursorRotationX, this.cursorRotationY, 0);
+    if (!this.manualInspection) {
+      const idleYaw = this.reducedMotion.matches
+        ? 0
+        : Math.sin(time * 0.0003) * 0.065;
+      this.bookRoot.rotation.y = 0.2 + idleYaw;
+    }
     if (this.transitioning) {
       this.camera.position.lerpVectors(this.closedCameraPosition, this.openCameraPosition, open);
     }
