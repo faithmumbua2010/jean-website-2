@@ -50,6 +50,7 @@ export default function BookDetail() {
   }
 
   const reviews = bookReviews[book.slug] ?? [];
+  const compactSynopsis = book.synopsis.slice(0, 2).join(" ");
 
   return (
     <main
@@ -113,17 +114,12 @@ export default function BookDetail() {
             <p className="book-detail-copy__byline mt-4 text-sm font-bold uppercase tracking-[0.14em]">
               By {book.author}
             </p>
-            <p className="book-detail-copy__description mt-6 max-w-xl text-lg leading-8">
-              {book.description}
-            </p>
             <section className="book-detail-excerpt mt-8" aria-labelledby="book-excerpt-heading">
               <p id="book-excerpt-heading" className="book-detail-section-label">
-                Excerpt
+                Description
               </p>
               <div className="book-detail-excerpt__copy">
-                {book.synopsis.map((paragraph) => (
-                  <p key={paragraph}>{paragraph}</p>
-                ))}
+                <p>{compactSynopsis}</p>
               </div>
             </section>
             <blockquote className="book-detail-quote">

@@ -850,6 +850,10 @@ button.bookshelf-inspect:disabled {
   position: absolute;
   z-index: 0;
   inset: 0;
+  right: auto;
+  left: var(--landscape-offset);
+  width: calc(100% + var(--landscape-bleed));
+  border-radius: inherit;
   background-image:
     linear-gradient(
       180deg,
@@ -866,22 +870,42 @@ button.bookshelf-inspect:disabled {
 }
 
 .product-book-3d--misty-horizon {
+  --landscape-bleed: 13px;
+  --landscape-offset: -13px;
+  overflow: visible;
   border-radius: 0.25rem;
 }
 
-.product-book-3d--misty-horizon .product-book-3d__canvas {
+.product-book-3d--misty-horizon .product-book-3d__canvas,
+.product-book-3d--misty-horizon .product-book-3d__atmosphere {
   z-index: 1;
+  clip-path: inset(0 round 0.25rem);
 }
 
 .product-book-3d--misty-horizon .product-book-3d__atmosphere {
-  z-index: 1;
   opacity: 0.16;
+}
+
+@media (min-width: 640px) {
+  .product-book-3d--misty-horizon {
+    --landscape-bleed: 29px;
+    --landscape-offset: -29px;
+  }
 }
 
 @media (min-width: 1024px) {
   .product-book-3d--misty-horizon {
+    --landscape-bleed: 37px;
+    --landscape-offset: -37px;
     min-height: 0;
     aspect-ratio: 1.35 / 1;
+  }
+}
+
+@media (min-width: 1480px) {
+  .product-book-3d--misty-horizon {
+    --landscape-bleed: calc(50vw - 703px);
+    --landscape-offset: calc(703px - 50vw);
   }
 }
 
@@ -908,10 +932,6 @@ button.bookshelf-inspect:disabled {
 
 .book-detail-copy__byline {
   color: #e0b17a;
-}
-
-.book-detail-copy__description {
-  color: rgba(243, 234, 215, 0.86);
 }
 
 .book-detail-copy .book-detail-section-label {
