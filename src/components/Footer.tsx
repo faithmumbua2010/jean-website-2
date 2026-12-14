@@ -23,7 +23,7 @@ function LinkedInIcon(props: SVGProps<SVGSVGElement>) {
 
 const socialLinks = [
   { label: "Instagram", href: "https://www.instagram.com/jean__janda", icon: InstagramIcon },
-  { label: "LinkedIn", href: "https://www.linkedin.com/in/jean-d-amour-m-ruvahafi-6b6567294", icon: LinkedInIcon },
+  { label: "LinkedIn", href: "https://www.linkedin.com/in/jean-d-amour-m-ruvahafi-6b6567294/", icon: LinkedInIcon },
 ] satisfies { label: string; href: string; icon: ComponentType<SVGProps<SVGSVGElement>> }[];
 
 export default function Footer() {
@@ -67,8 +67,8 @@ export default function Footer() {
                 <a
                   key={label}
                   href={href}
-                  target="_blank"
-                  rel="noreferrer"
+                  target={label === "Instagram" ? "_blank" : undefined}
+                  rel={label === "Instagram" ? "noreferrer" : undefined}
                   aria-label={label}
                   className="grid size-10 place-items-center rounded-full border border-black/20 text-black transition-colors hover:border-[#9e3722] hover:bg-[#9e3722] hover:text-white"
                 >

@@ -22,7 +22,7 @@ function LinkedInIcon(props: SVGProps<SVGSVGElement>) {
 const socialLinks = [
   { label: "Instagram", href: "https://www.instagram.com/jean__janda?lqvp=MWdsajRuZWtwcHhnZg==", icon: InstagramIcon },
   { label: "LinkedIn", href: "https://www.linkedin.com/in/jean-d-amour-m-ruvahafi-6b6567294/", icon: LinkedInIcon },
-  { label: "Email Jean D'amour", href: "mailto:jeandamour669@gmail.com", icon: Mail },
+  { label: "Email Jean D'amour", href: "https://mail.google.com/mail/?view=cm&fs=1&to=jendamour669%40gmail.com", icon: Mail },
 ] satisfies { label: string; href: string; icon: ComponentType<SVGProps<SVGSVGElement>> }[];
 
 export default function AboutPage() {
@@ -79,8 +79,8 @@ export default function AboutPage() {
                 key={label}
                 href={href}
                 aria-label={label}
-                target={href.startsWith("http") ? "_blank" : undefined}
-                rel={href.startsWith("http") ? "noreferrer" : undefined}
+                target={label === "Email Jean D'amour" ? "_blank" : undefined}
+                rel={label === "Email Jean D'amour" ? "noreferrer" : undefined}
                 className="grid size-10 place-items-center rounded-full border border-[#11171f]/25 text-[#11171f] transition-colors hover:border-[#9e3722] hover:bg-[#9e3722] hover:text-white"
               >
                 <Icon className="h-[18px] w-[18px]" aria-hidden="true" />
