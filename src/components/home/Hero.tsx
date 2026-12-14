@@ -24,12 +24,12 @@ export default function Hero() {
             survival, sacrifice, and the stubborn hope of finding home.
           </p>
           <div className="mt-9 flex flex-wrap justify-center gap-4 lg:justify-start">
-            <Link
-              to="/get-the-books"
+            <a
+              href="#books"
               className="rounded-full bg-[#9E3722] px-6 py-3 text-sm font-semibold text-white transition-transform hover:-translate-y-0.5"
             >
               Explore the books
-            </Link>
+            </a>
             <Link
               to="/about"
               className="rounded-full border border-white/75 px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-white/15"
