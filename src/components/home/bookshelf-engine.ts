@@ -39,6 +39,7 @@ type PointerStart = {
 };
 
 const BOARD_THICKNESS = 0.08;
+const BOOK_DISPLAY_GAP = 0.1;
 const FOCUS_SCALE = 1.26;
 const FOCUS_SECONDS = 0.72;
 const RETURN_SECONDS = 0.62;
@@ -508,18 +509,12 @@ export class BookshelfEngine {
   private createModels(books: Book[]) {
     const volumes: Array<Book | undefined> = [...books, undefined];
     const dimensions = volumes.map((_, index) => dimensionsFor(index));
-    const gap = 0.26;
-    const occupiedWidth = dimensions.reduce((total, item) => total + item.width, 0);
-    this.shelfWidth = occupiedWidth + gap * (dimensions.length - 1);
     this.maxBookHeight = Math.max(...dimensions.map((item) => item.height));
-    let cursor = -this.shelfWidth / 2;
 
     volumes.forEach((book, index) => {
       const size = dimensions[index];
-      const x = cursor + size.width / 2;
-      cursor += size.width + gap;
-      const homePosition = new THREE.Vector3(x, size.height / 2, 0);
-      const homeYaw = (index - (volumes.length - 1) / 2) * 0.045;
+      const homePosition = new THREE.Vector3(0, size.height / 2, 0);
+      const homeYaw = 0;
       const homeQuaternion = new THREE.Quaternion().setFromEuler(
         new THREE.Euler(0, homeYaw, 0),
       );
@@ -534,6 +529,61 @@ export class BookshelfEngine {
       this.models.push(model);
       this.pickTargets.push(model.pickTarget);
       this.scene.add(model.group);
+    });
+
+    this.layoutModels(this.activeIndex, true);
+  }
+
+  private layoutModels(activeIndex: number, snap = false) {
+    const activeModel = this.models[activeIndex];
+    if (!activeModel) return;
+
+    const spineWidths = this.models.reduce(
+      (total, model) => total + model.dimensions.depth,
+      0,
+    );
+    const widestCoverExtra = Math.max(
+      ...this.models.map(
+        (model) => model.dimensions.width - model.dimensions.depth,
+      ),
+    );
+    this.shelfWidth =
+      spineWidths +
+      widestCoverExtra +
+      BOOK_DISPLAY_GAP * Math.max(0, this.models.length - 1);
+
+    const displayOrder = [
+      activeModel,
+      ...this.models.filter((model) => model !== activeModel),
+    ];
+    const rowWidth = displayOrder.reduce(
+      (total, model) =>
+        total +
+        (model === activeModel
+          ? model.dimensions.width
+          : model.dimensions.depth),
+      0,
+    ) + BOOK_DISPLAY_GAP * Math.max(0, displayOrder.length - 1);
+    let cursor = -rowWidth / 2;
+
+    displayOrder.forEach((model) => {
+      const selected = model === activeModel;
+      const displayWidth = selected
+        ? model.dimensions.width
+        : model.dimensions.depth;
+      const x = cursor + displayWidth / 2;
+      cursor += displayWidth + BOOK_DISPLAY_GAP;
+
+      model.homePosition.set(x, model.dimensions.height / 2, 0);
+      model.homeYaw = selected ? 0 : Math.PI / 2;
+      model.homeQuaternion.setFromEuler(
+        new THREE.Euler(0, model.homeYaw, 0),
+      );
+
+      if (snap) {
+        model.group.position.copy(model.homePosition);
+        model.group.quaternion.copy(model.homeQuaternion);
+      }
     });
   }
 
@@ -806,7 +856,6 @@ export class BookshelfEngine {
     });
     const shelfWidth = this.shelfWidth + 0.94;
     const shelfDepth = 1.2;
-    const backingHeight = this.maxBookHeight + 0.86;
 
     const shelf = new THREE.Mesh(
       new RoundedBoxGeometry(shelfWidth, 0.2, shelfDepth, 5, 0.045),
@@ -837,40 +886,6 @@ export class BookshelfEngine {
     highlightRail.name = "shelf-edge-highlight";
     highlightRail.position.set(0, 0.015, shelfDepth / 2 - 0.025);
     this.furniture.add(highlightRail);
-
-    // Build the cabinet itself from physical pieces so it produces depth and
-    // receives shadows behind the standing volumes.
-    const backing = new THREE.Mesh(
-      new RoundedBoxGeometry(shelfWidth, backingHeight, 0.14, 5, 0.04),
-      darkWoodMaterial.clone(),
-    );
-    backing.name = "wooden-shelf-backing";
-    backing.position.set(0, backingHeight / 2 - 0.14, -shelfDepth / 2 + 0.05);
-    backing.castShadow = true;
-    backing.receiveShadow = true;
-    this.furniture.add(backing);
-
-    const sidePanelGeometry = new RoundedBoxGeometry(0.16, backingHeight + 0.16, shelfDepth, 5, 0.035);
-    [-1, 1].forEach((side) => {
-      const panel = new THREE.Mesh(sidePanelGeometry, woodMaterial.clone());
-      panel.name = side < 0 ? "left-shelf-side" : "right-shelf-side";
-      panel.position.set(side * (shelfWidth / 2 - 0.02), backingHeight / 2 - 0.1, 0);
-      panel.castShadow = true;
-      panel.receiveShadow = true;
-      this.furniture.add(panel);
-    });
-
-    // Narrow battens break up the backboard and add the small construction
-    // detail visible in a real fitted shelf.
-    [0.6, backingHeight * 0.52, backingHeight - 0.28].forEach((y, index) => {
-      const batten = new THREE.Mesh(
-        new RoundedBoxGeometry(shelfWidth - 0.22, 0.045, 0.035, 3, 0.012),
-        new THREE.MeshStandardMaterial({ color: index === 1 ? "#81563b" : "#9a6846", roughness: 0.76 }),
-      );
-      batten.name = `backboard-batten-${index + 1}`;
-      batten.position.set(0, y - 0.14, -shelfDepth / 2 + 0.135);
-      this.furniture.add(batten);
-    });
 
     const floor = new THREE.Mesh(
       new THREE.PlaneGeometry(32, 18),
@@ -1085,6 +1100,7 @@ export class BookshelfEngine {
   setActiveIndex(index: number) {
     if (this.mode !== "browse") return;
     this.activeIndex = Math.max(0, Math.min(this.models.length - 1, index));
+    this.layoutModels(this.activeIndex);
   }
 
   returnToShelf() {
@@ -1114,13 +1130,13 @@ export class BookshelfEngine {
       const active = model.index === this.activeIndex;
       const lift = (active ? 0.035 : 0) + model.hover * 0.085;
       model.group.position.set(
-        model.homePosition.x,
-        model.homePosition.y + lift,
-        model.hover * 0.025,
+        damp(model.group.position.x, model.homePosition.x, 12, delta),
+        damp(model.group.position.y, model.homePosition.y + lift, 12, delta),
+        damp(model.group.position.z, model.hover * 0.025, 12, delta),
       );
       model.group.rotation.set(
         model.hover * -0.012,
-        model.homeYaw +
+        damp(model.group.rotation.y, model.homeYaw, 12, delta) +
           (this.reducedMotion
             ? 0
             : Math.sin(elapsed * 0.7 + model.index) * 0.003),
