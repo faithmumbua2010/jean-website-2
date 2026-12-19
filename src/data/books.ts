@@ -44,6 +44,7 @@ export type ReadingPage = {
   body: string[];
   quote?: string;
   image?: string;
+  backImage?: string;
 };
 
 // Public assets need to work both at the site root and in embedded/prebuilt
@@ -53,7 +54,7 @@ const publicImage = (filename: string) =>
   `${import.meta.env.BASE_URL}images/${encodeURIComponent(filename)}`;
 
 const publicBookPage = (folder: "boy" | "unburied", filename: string) =>
-  `${import.meta.env.BASE_URL}images/book-pages/${folder}/${filename}?v=300dpi`;
+  `${import.meta.env.BASE_URL}images/book-pages/${folder}/${filename}?v=300dpi2`;
 
 export const books: Book[] = [
   {
@@ -75,7 +76,9 @@ export const books: Book[] = [
       "Yet even in places where tomorrow offered no promises, he discovered that poverty could limit opportunities without necessarily limiting imagination. The Boy Who Refused to Die follows a young boy whose greatest rebellion was not against the world, but against the future the world seemed to have chosen for him. Between the hardships of displacement, the unexpected humour of refugee life, and an unwavering pursuit of education, he began writing a different ending to a story that had seemingly been decided long before he was born.",
       "From the refugee camps of East Africa to a university classroom in Canada, this is a journey across more than geographical borders. It is a journey between what life demands of us and what we dare to demand of life. Because sometimes, the most extraordinary thing a person can do is refuse to become what their circumstances predicted.",
     ],
-    cover: publicImage("THE BOY WHO REFUSED TO DIE (Full Cover - Version 1).jpg.jpeg"),
+    cover: publicImage(
+      "THE BOY WHO REFUSED TO DIE (Full Cover - Version 1).jpg.jpeg",
+    ),
     coverWrap: {
       source: publicImage("the-boy-who-refused-full-wrap-1.jpg"),
       // The supplied print PDF is a left-to-right back / spine / front wrap.
