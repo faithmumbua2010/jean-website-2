@@ -43,6 +43,7 @@ export type ReadingPage = {
   eyebrow?: string;
   body: string[];
   quote?: string;
+  image?: string;
 };
 
 // Public assets need to work both at the site root and in embedded/prebuilt
@@ -50,6 +51,9 @@ export type ReadingPage = {
 // into failed image requests in the WebGL fallback.
 const publicImage = (filename: string) =>
   `${import.meta.env.BASE_URL}images/${encodeURIComponent(filename)}`;
+
+const publicBookPage = (folder: "boy" | "unburied", filename: string) =>
+  `${import.meta.env.BASE_URL}images/book-pages/${folder}/${filename}?v=300dpi`;
 
 export const books: Book[] = [
   {
@@ -84,38 +88,14 @@ export const books: Book[] = [
     inkColor: "#f3ead7",
     amazonUrl: "https://amazon.ca/dp/B0FSZ1KQ1F",
     readingPages: [
-      {
-        eyebrow: "Prologue",
-        title: "The road ahead",
-        body: [
-          "Some children grow up wondering what they will become. Others grow up wondering whether the world will ever give them the chance to become anything at all.",
-          "For Jean D'amour, childhood was a journey through borders, refugee camps, uncertainty, and dreams that often seemed too ambitious for the world he had inherited.",
-        ],
-      },
-      {
-        eyebrow: "Chapter one",
-        title: "A different ending",
-        body: [
-          "Even in places where tomorrow offered no promises, imagination found room to move. Poverty could limit opportunity without deciding the size of a dream.",
-          "This is the story of a young boy whose greatest rebellion was not against the world, but against the future it seemed to have chosen for him.",
-        ],
-        quote: "A future can be inherited, but it can also be rewritten.",
-      },
-      {
-        eyebrow: "Chapter two",
-        title: "Across the border",
-        body: [
-          "From East African refugee camps to a university classroom in Canada, the journey crossed more than geography. It crossed the distance between what life demands and what a person dares to demand of life.",
-          "Hope did not erase hardship. It made a different answer possible.",
-        ],
-      },
-      {
-        eyebrow: "Afterword",
-        title: "What remains",
-        body: [
-          "The story is not only about survival. It is about the daily choice to keep imagining a life beyond the limits that circumstances attempt to draw.",
-        ],
-      },
+      { body: [], image: publicBookPage("boy", "page-001.png") },
+      { body: [], image: publicBookPage("boy", "page-002.png") },
+      { body: [], image: publicBookPage("boy", "page-003.png") },
+      { body: [], image: publicBookPage("boy", "page-004.png") },
+      { body: [], image: publicBookPage("boy", "page-005.png") },
+      { body: [], image: publicBookPage("boy", "page-006.png") },
+      { body: [], image: publicBookPage("boy", "page-007.png") },
+      { body: [], image: publicBookPage("boy", "page-008.png") },
     ],
   },
   {
@@ -153,23 +133,14 @@ export const books: Book[] = [
     inkColor: "#f5e9d8",
     amazonUrl: "https://www.amazon.ca/dp/B0HP738W94",
     readingPages: [
-      {
-        eyebrow: "Opening note",
-        title: "A home carried within",
-        body: [
-          "History remembers wars by their dates and victories by their leaders. It rarely remembers the woman who spent decades rebuilding a life that history kept interrupting.",
-          "She wanted ordinary things: a home that would remain standing and a tomorrow that would not demand another departure.",
-        ],
-      },
-      {
-        eyebrow: "Chapter one",
-        title: "The quiet story",
-        body: [
-          "Across countries and years of uncertainty, she carried five sons into a future she could neither predict nor promise.",
-          "Beneath the story of a mother lies another story: that of a young woman whose own dreams were repeatedly postponed.",
-        ],
-        quote: "To the children, she was the place they came home to.",
-      },
+      { body: [], image: publicBookPage("unburied", "page-001.png") },
+      { body: [], image: publicBookPage("unburied", "page-002.png") },
+      { body: [], image: publicBookPage("unburied", "page-003.png") },
+      { body: [], image: publicBookPage("unburied", "page-004.png") },
+      { body: [], image: publicBookPage("unburied", "page-005.png") },
+      { body: [], image: publicBookPage("unburied", "page-006.png") },
+      { body: [], image: publicBookPage("unburied", "page-007.png") },
+      { body: [], image: publicBookPage("unburied", "page-008.png") },
     ],
   },
 ];

@@ -57,6 +57,9 @@ function createTexture(canvas: HTMLCanvasElement, renderer: THREE.WebGLRenderer)
   const texture = new THREE.CanvasTexture(canvas);
   texture.colorSpace = THREE.SRGBColorSpace;
   texture.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+  texture.minFilter = THREE.LinearMipmapLinearFilter;
+  texture.magFilter = THREE.LinearFilter;
+  texture.generateMipmaps = true;
   return texture;
 }
 
@@ -137,36 +140,63 @@ function createReadingPageTexture(
   return createTexture(canvas, renderer);
 }
 
-function createImprintPageTexture(
-  book: Book,
+function createPdfPageTexture(
+  page: ReadingPage,
   renderer: THREE.WebGLRenderer,
-  verso = false,
+  side: "left" | "right",
 ) {
   const canvas = document.createElement("canvas");
-  canvas.width = 1024;
-  canvas.height = 1450;
+  canvas.width = 2048;
+  canvas.height = 2900;
   const context = canvas.getContext("2d");
-  if (!context) throw new Error("Could not create an imprint page texture.");
-
-  context.fillStyle = "#f6eedf";
+  if (!context) throw new Error("Could not create a PDF page texture.");
+  context.fillStyle = "#fdfbf6";
   context.fillRect(0, 0, canvas.width, canvas.height);
-  context.textAlign = "center";
-  context.fillStyle = "#332f2a";
-  if (!verso) {
-    context.strokeStyle = "rgba(51, 47, 42, 0.78)";
-    context.lineWidth = 5;
-    context.beginPath();
-    context.ellipse(512, 690, 54, 64, 0, 0, Math.PI * 2);
-    context.stroke();
-    context.font = "600 68px Georgia, serif";
-    context.fillText("JD", 512, 714);
-    context.font = "600 24px Arial, sans-serif";
-    context.fillText(book.publicationInfo.toUpperCase(), 512, 1270, 820);
-  } else {
-    context.font = "28px Georgia, serif";
-    context.fillText("First edition", 512, 1285);
-  }
-  return createTexture(canvas, renderer);
+
+  const texture = createTexture(canvas, renderer);
+  if (!page.image) return texture;
+
+  const image = new Image();
+  image.onload = () => {
+    context.fillStyle = "#fdfbf6";
+    context.fillRect(0, 0, canvas.width, canvas.height);
+    context.imageSmoothingEnabled = true;
+    context.imageSmoothingQuality = "high";
+    const scale = Math.min(
+      canvas.width / image.naturalWidth,
+      canvas.height / image.naturalHeight,
+    );
+    const width = image.naturalWidth * scale;
+    const height = image.naturalHeight * scale;
+    context.drawImage(
+      image,
+      (canvas.width - width) / 2,
+      (canvas.height - height) / 2,
+      width,
+      height,
+    );
+
+    const gutter = context.createLinearGradient(
+      side === "left" ? canvas.width - 192 : 0,
+      0,
+      side === "left" ? canvas.width : 192,
+      0,
+    );
+    gutter.addColorStop(0, "rgba(60,45,28,0)");
+    gutter.addColorStop(0.55, "rgba(60,45,28,0.07)");
+    gutter.addColorStop(1, "rgba(60,45,28,0.16)");
+    context.fillStyle = gutter;
+    context.fillRect(
+      side === "left" ? canvas.width - 192 : 0,
+      0,
+      192,
+      canvas.height,
+    );
+    texture.needsUpdate = true;
+  };
+  image.onerror = () => console.error(`Could not load book page image: ${page.image}`);
+  image.src = page.image;
+  return texture;
 }
 
 function createBackTexture(book: Book, renderer: THREE.WebGLRenderer) {
@@ -305,7 +335,7 @@ export class ProductBookEngine {
       title: index === 0 ? book.title : "A continuing story",
       body: [body],
     }));
-    this.pages = [{ eyebrow: "Imprint", title: "", body: [] }, ...readingPages];
+    this.pages = readingPages;
     this.callbacks = callbacks;
     this.renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true, powerPreference: "high-performance" });
     this.canvas = this.renderer.domElement;
@@ -583,14 +613,15 @@ export class ProductBookEngine {
 
   private createPages(group: THREE.Group) {
     this.pages.forEach((page, index) => {
-      const front = index === 0
-        ? createImprintPageTexture(this.book, this.renderer)
-        : createReadingPageTexture(page, index - 1, this.renderer);
-      const reverse = index === 0
-        ? createImprintPageTexture(this.book, this.renderer, true)
+      const front = page.image
+        ? createPdfPageTexture(page, this.renderer, "right")
+        : createReadingPageTexture(page, index, this.renderer);
+      const reversePage = this.pages[index + 1] ?? page;
+      const reverse = reversePage.image
+        ? createPdfPageTexture(reversePage, this.renderer, "left")
         : createReadingPageTexture(
-            { ...page, title: page.title ? `${page.title} — continued` : "" },
-            index - 1,
+            { ...reversePage, title: reversePage.title ? `${reversePage.title} — continued` : "" },
+            index,
             this.renderer,
           );
       this.textures.push(front, reverse);
