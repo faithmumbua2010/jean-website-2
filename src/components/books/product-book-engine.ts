@@ -41,9 +41,9 @@ type ProductBookCallbacks = {
 const BOOK_WIDTH = 3.18;
 const BOOK_HEIGHT = 4.46;
 const BOOK_DEPTH = 0.44;
-const COVER_THICKNESS = 0.025;
-const PAGE_WIDTH = BOOK_WIDTH - 0.28;
-const PAGE_HEIGHT = BOOK_HEIGHT - 0.24;
+const COVER_THICKNESS = 0.008;
+const PAGE_WIDTH = BOOK_WIDTH - 0.07;
+const PAGE_HEIGHT = BOOK_HEIGHT - 0.05;
 const PAGE_THICKNESS = 0.008;
 const HOVER_COVER_ANGLE = 0.16;
 const ENTRY_DURATION = 0.48;
@@ -53,7 +53,10 @@ function damp(current: number, target: number, speed: number, delta: number) {
   return current + (target - current) * (1 - Math.exp(-speed * delta));
 }
 
-function createTexture(canvas: HTMLCanvasElement, renderer: THREE.WebGLRenderer) {
+function createTexture(
+  canvas: HTMLCanvasElement,
+  renderer: THREE.WebGLRenderer,
+) {
   const texture = new THREE.CanvasTexture(canvas);
   texture.colorSpace = THREE.SRGBColorSpace;
   texture.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
@@ -162,39 +165,57 @@ function createPdfPageTexture(
     context.fillRect(0, 0, canvas.width, canvas.height);
     context.imageSmoothingEnabled = true;
     context.imageSmoothingQuality = "high";
-    const scale = Math.min(
-      canvas.width / image.naturalWidth,
-      canvas.height / image.naturalHeight,
+    const cropX = image.naturalWidth * 0.08;
+    const cropW = image.naturalWidth * 0.84;
+    const cropH = Math.min(
+      image.naturalHeight,
+      cropW * (canvas.height / canvas.width),
     );
-    const width = image.naturalWidth * scale;
-    const height = image.naturalHeight * scale;
+    const cropY = (image.naturalHeight - cropH) / 2;
     context.drawImage(
       image,
-      (canvas.width - width) / 2,
-      (canvas.height - height) / 2,
-      width,
-      height,
-    );
-
-    const gutter = context.createLinearGradient(
-      side === "left" ? canvas.width - 192 : 0,
+      cropX,
+      cropY,
+      cropW,
+      cropH,
       0,
-      side === "left" ? canvas.width : 192,
       0,
-    );
-    gutter.addColorStop(0, "rgba(60,45,28,0)");
-    gutter.addColorStop(0.55, "rgba(60,45,28,0.07)");
-    gutter.addColorStop(1, "rgba(60,45,28,0.16)");
-    context.fillStyle = gutter;
-    context.fillRect(
-      side === "left" ? canvas.width - 192 : 0,
-      0,
-      192,
+      canvas.width,
       canvas.height,
     );
+    context.globalCompositeOperation = "multiply";
+    context.drawImage(
+      image,
+      cropX,
+      cropY,
+      cropW,
+      cropH,
+      0,
+      0,
+      canvas.width,
+      canvas.height,
+    );
+    context.globalCompositeOperation = "source-over";
+
+    const shadeWidth = 400;
+    const shadeX = side === "left" ? canvas.width - shadeWidth : 0;
+    const gutter = context.createLinearGradient(
+      side === "left" ? canvas.width : 0,
+      0,
+      side === "left" ? canvas.width - shadeWidth : shadeWidth,
+      0,
+    );
+    gutter.addColorStop(0, "rgba(50,38,24,0.34)");
+    gutter.addColorStop(0.06, "rgba(50,38,24,0.2)");
+    gutter.addColorStop(0.3, "rgba(50,38,24,0.08)");
+    gutter.addColorStop(0.65, "rgba(50,38,24,0.025)");
+    gutter.addColorStop(1, "rgba(50,38,24,0)");
+    context.fillStyle = gutter;
+    context.fillRect(shadeX, 0, shadeWidth, canvas.height);
     texture.needsUpdate = true;
   };
-  image.onerror = () => console.error(`Could not load book page image: ${page.image}`);
+  image.onerror = () =>
+    console.error(`Could not load book page image: ${page.image}`);
   image.src = page.image;
   return texture;
 }
@@ -266,7 +287,9 @@ function fitTextureToCover(
   targetAspect: number,
   renderer: THREE.WebGLRenderer,
 ) {
-  const image = texture.image as { width?: number; height?: number } | undefined;
+  const image = texture.image as
+    | { width?: number; height?: number }
+    | undefined;
   if (!image?.width || !image.height) return;
   texture.colorSpace = THREE.SRGBColorSpace;
   texture.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
@@ -298,11 +321,13 @@ export class ProductBookEngine {
   private readonly pageModels: PageModel[] = [];
   private readonly textures: THREE.Texture[] = [];
   private readonly callbacks: ProductBookCallbacks;
-  private readonly reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+  private readonly reducedMotion = window.matchMedia(
+    "(prefers-reduced-motion: reduce)",
+  );
   private entryProgress = this.reducedMotion.matches ? 1 : 0;
   private readonly targetCamera = new THREE.Vector3();
   private readonly openCameraTarget = new THREE.Vector3();
-  private readonly openCameraPosition = new THREE.Vector3(0.1, 0.5, 10.5);
+  private readonly openCameraPosition = new THREE.Vector3(0.1, 0.4, 9.2);
   private readonly closedCameraPosition = new THREE.Vector3(0.1, 0.52, 9.5);
   private readonly book: Book;
   private readonly pages: ReadingPage[];
@@ -327,17 +352,43 @@ export class ProductBookEngine {
   private bookHovered = false;
   private manualInspection = false;
   private disposed = false;
+  private spineBoard?: THREE.Mesh;
 
-  constructor(container: HTMLElement, book: Book, callbacks: ProductBookCallbacks) {
+  constructor(
+    container: HTMLElement,
+    book: Book,
+    callbacks: ProductBookCallbacks,
+  ) {
     this.book = book;
-    const readingPages = book.readingPages?.length ? book.readingPages : book.synopsis.map((body, index) => ({
-      eyebrow: `Chapter ${index + 1}`,
-      title: index === 0 ? book.title : "A continuing story",
-      body: [body],
-    }));
-    this.pages = readingPages;
+    const readingPages: ReadingPage[] = book.readingPages?.length
+      ? book.readingPages
+      : book.synopsis.map((body, index) => ({
+          eyebrow: `Chapter ${index + 1}`,
+          title: index === 0 ? book.title : "A continuing story",
+          body: [body],
+        }));
+    const hasImages = readingPages.some((page) => page.image);
+    this.pages = hasImages
+      ? [
+          ...readingPages
+            .filter((_, index) => index % 2 === 0)
+            .map((page, index) => ({
+              ...page,
+              backImage: readingPages[index * 2 + 1]?.image,
+            })),
+          {
+            eyebrow: "End of preview",
+            title: "Continue reading",
+            body: ["The full story is available on Amazon."],
+          },
+        ]
+      : readingPages;
     this.callbacks = callbacks;
-    this.renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true, powerPreference: "high-performance" });
+    this.renderer = new THREE.WebGLRenderer({
+      alpha: true,
+      antialias: true,
+      powerPreference: "high-performance",
+    });
     this.canvas = this.renderer.domElement;
     this.canvas.className = "product-book-3d__canvas";
     this.canvas.setAttribute("aria-hidden", "true");
@@ -358,7 +409,9 @@ export class ProductBookEngine {
     this.controls.maxPolarAngle = 2.5;
     this.controls.rotateSpeed = 0.58;
     this.controls.zoomSpeed = 0.65;
-    this.controls.addEventListener("start", () => { this.manualInspection = true; });
+    this.controls.addEventListener("start", () => {
+      this.manualInspection = true;
+    });
     this.controls.addEventListener("end", () => {
       this.manualInspection = false;
       this.cursorX = 0;
@@ -371,9 +424,7 @@ export class ProductBookEngine {
     this.bookRoot.rotation.z = Math.PI / 24;
     this.bookRoot.updateMatrixWorld(true);
     this.openCameraTarget.copy(
-      this.bookRoot.localToWorld(
-        new THREE.Vector3(-BOOK_WIDTH / 2, 0, 0),
-      ),
+      this.bookRoot.localToWorld(new THREE.Vector3(-BOOK_WIDTH / 2, 0, 0)),
     );
     this.camera.position.copy(this.closedCameraPosition);
     this.targetCamera.set(0, 0.1, 0);
@@ -408,18 +459,31 @@ export class ProductBookEngine {
       this.manualInspection = false;
       this.canvas.style.cursor = "default";
       if (turnWasActive) this.callbacks.onPageTurnChange(false);
-      this.closingPages = this.currentPage > 0 || turnWasActive ||
+      this.closingPages =
+        this.currentPage > 0 ||
+        turnWasActive ||
         this.pageModels.some(({ pivot }) => Math.abs(pivot.rotation.y) > 0.001);
       this.closeProgress = 0;
-      this.closeStartRotations = this.pageModels.map(({ pivot }) => pivot.rotation.y);
-      this.closeStartCurlProgress = this.pageModels.map(({ curlProgress }) => curlProgress);
-      this.closeStartCurlDirections = this.pageModels.map(({ curlDirection }) => curlDirection);
+      this.closeStartRotations = this.pageModels.map(
+        ({ pivot }) => pivot.rotation.y,
+      );
+      this.closeStartCurlProgress = this.pageModels.map(
+        ({ curlProgress }) => curlProgress,
+      );
+      this.closeStartCurlDirections = this.pageModels.map(
+        ({ curlDirection }) => curlDirection,
+      );
     }
     this.setBookHovered(false);
   }
 
   nextPage() {
-    if (this.targetOpen < 0.9 || this.turn || this.currentPage >= this.pages.length - 1) return;
+    if (
+      this.targetOpen < 0.9 ||
+      this.turn ||
+      this.currentPage >= this.pages.length - 1
+    )
+      return;
     this.turn = {
       page: this.currentPage,
       direction: 1,
@@ -483,7 +547,13 @@ export class ProductBookEngine {
       clearcoatRoughness: 0.72,
       sheen: 0.06,
     });
-    const coverGeometry = new RoundedBoxGeometry(BOOK_WIDTH, BOOK_HEIGHT, COVER_THICKNESS, 5, 0.012);
+    const coverGeometry = new RoundedBoxGeometry(
+      BOOK_WIDTH,
+      BOOK_HEIGHT,
+      COVER_THICKNESS,
+      3,
+      0.003,
+    );
     const backCover = new THREE.Mesh(coverGeometry, coverMaterial.clone());
     backCover.position.z = -BOOK_DEPTH / 2;
     backCover.castShadow = true;
@@ -504,7 +574,7 @@ export class ProductBookEngine {
       clearcoat: 0.015,
     });
     const backArtwork = new THREE.Mesh(
-      new THREE.PlaneGeometry(BOOK_WIDTH - 0.12, BOOK_HEIGHT - 0.12),
+      new THREE.PlaneGeometry(BOOK_WIDTH - 0.004, BOOK_HEIGHT - 0.004),
       backArtworkMaterial,
     );
     backArtwork.position.z = -BOOK_DEPTH / 2 - COVER_THICKNESS / 2 - 0.003;
@@ -512,11 +582,22 @@ export class ProductBookEngine {
     group.add(backArtwork);
 
     const spine = new THREE.Mesh(
-      new RoundedBoxGeometry(0.08, BOOK_HEIGHT - 0.02, BOOK_DEPTH + 0.04, 5, 0.02),
-      new THREE.MeshPhysicalMaterial({ color: this.book.spineColor, roughness: 0.84, clearcoat: 0.02 }),
+         new RoundedBoxGeometry(
+      0.03,
+      BOOK_HEIGHT - 0.004,
+      BOOK_DEPTH + COVER_THICKNESS * 2 - 0.004,
+      3,
+      0.004,
+    ),
+      new THREE.MeshPhysicalMaterial({
+        color: this.book.spineColor,
+        roughness: 0.84,
+        clearcoat: 0.02,
+      }),
     );
-    spine.position.x = -BOOK_WIDTH / 2 + 0.04;
+    spine.position.x = -BOOK_WIDTH / 2 + 0.015;
     spine.castShadow = true;
+    this.spineBoard = spine;
     group.add(spine);
     const spineArtworkMaterial = new THREE.MeshStandardMaterial({
       map: spineTexture,
@@ -531,7 +612,13 @@ export class ProductBookEngine {
     group.add(spineArtwork);
 
     const block = new THREE.Mesh(
-      new RoundedBoxGeometry(BOOK_WIDTH - 0.18, BOOK_HEIGHT - 0.16, BOOK_DEPTH - COVER_THICKNESS * 2, 5, 0.025),
+      new RoundedBoxGeometry(
+        BOOK_WIDTH - 0.05,
+        BOOK_HEIGHT - 0.03,
+        BOOK_DEPTH - COVER_THICKNESS * 2 - 0.03,
+        5,
+        0.01,
+      ),
       createPaperMaterial(),
     );
     block.castShadow = true;
@@ -563,14 +650,42 @@ export class ProductBookEngine {
     frontCover.receiveShadow = true;
     this.frontCoverPivot.add(frontCover);
 
-    const frontMaterial = new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: 0.84, clearcoat: 0.015, clearcoatRoughness: 0.82 });
+    const frontMaterial = new THREE.MeshPhysicalMaterial({
+      color: 0xffffff,
+      roughness: 0.84,
+      clearcoat: 0.015,
+      clearcoatRoughness: 0.82,
+    });
     const artwork = new THREE.Mesh(
-      new THREE.PlaneGeometry(BOOK_WIDTH - 0.12, BOOK_HEIGHT - 0.12),
+      new THREE.PlaneGeometry(BOOK_WIDTH - 0.004, BOOK_HEIGHT - 0.004),
       frontMaterial,
     );
-    artwork.position.set(BOOK_WIDTH / 2, 0, BOOK_DEPTH / 2 + COVER_THICKNESS / 2 + 0.004);
+    artwork.position.set(
+      BOOK_WIDTH / 2,
+      0,
+      BOOK_DEPTH / 2 + COVER_THICKNESS / 2 + 0.004,
+    );
     artwork.castShadow = true;
     this.frontCoverPivot.add(artwork);
+
+    const liner = new THREE.Mesh(
+      new THREE.PlaneGeometry(BOOK_WIDTH - 0.04, BOOK_HEIGHT - 0.04),
+      new THREE.MeshStandardMaterial({
+        color: 0x8a8a8a,
+        emissive: 0xffffff,
+        emissiveIntensity: 0.8,
+        roughness: 0.9,
+        toneMapped: false,
+      }),
+    );
+    liner.position.set(
+      BOOK_WIDTH / 2,
+      0,
+      BOOK_DEPTH / 2 - COVER_THICKNESS / 2 - 0.004,
+    );
+    liner.rotation.y = Math.PI;
+    this.frontCoverPivot.add(liner);
+
     const loader = new THREE.TextureLoader();
     const coverWrap = this.book.coverWrap;
     if (coverWrap) {
@@ -616,17 +731,24 @@ export class ProductBookEngine {
       const front = page.image
         ? createPdfPageTexture(page, this.renderer, "right")
         : createReadingPageTexture(page, index, this.renderer);
-      const reversePage = this.pages[index + 1] ?? page;
-      const reverse = reversePage.image
-        ? createPdfPageTexture(reversePage, this.renderer, "left")
+      const reverse = page.backImage
+        ? createPdfPageTexture(
+            { ...page, image: page.backImage },
+            this.renderer,
+            "left",
+          )
         : createReadingPageTexture(
-            { ...reversePage, title: reversePage.title ? `${reversePage.title} — continued` : "" },
+            { ...page, title: page.title ? `${page.title} — continued` : "" },
             index,
             this.renderer,
           );
       this.textures.push(front, reverse);
       const pivot = new THREE.Group();
-      pivot.position.set(-BOOK_WIDTH / 2 + 0.14, 0, BOOK_DEPTH / 2 - COVER_THICKNESS - index * 0.012);
+      pivot.position.set(
+        -BOOK_WIDTH / 2 + 0.03,
+        0,
+        BOOK_DEPTH / 2 - COVER_THICKNESS - index * 0.012,
+      );
       const edge = createPaperMaterial("#ffffff");
       const geometry = new THREE.BoxGeometry(
         PAGE_WIDTH,
@@ -639,10 +761,30 @@ export class ProductBookEngine {
       const basePositions = new Float32Array(
         geometry.getAttribute("position").array,
       );
-      const sheet = new THREE.Mesh(
-        geometry,
-        [edge, edge, edge, edge, new THREE.MeshStandardMaterial({ map: front, roughness: 0.91 }), new THREE.MeshStandardMaterial({ map: reverse, roughness: 0.91 })],
-      );
+      const sheet = new THREE.Mesh(geometry, [
+        edge,
+        edge,
+        edge,
+        edge,
+        new THREE.MeshStandardMaterial({
+          map: front,
+          roughness: 0.91,
+          toneMapped: false,
+          color: 0x8a8a8a,
+          emissive: 0xffffff,
+          emissiveMap: front,
+          emissiveIntensity: 0.8,
+        }),
+        new THREE.MeshStandardMaterial({
+          map: reverse,
+          roughness: 0.91,
+          toneMapped: false,
+          color: 0x8a8a8a,
+          emissive: 0xffffff,
+          emissiveMap: reverse,
+          emissiveIntensity: 0.8,
+        }),
+      ]);
       sheet.position.x = PAGE_WIDTH / 2;
       sheet.castShadow = true;
       sheet.receiveShadow = true;
@@ -662,9 +804,12 @@ export class ProductBookEngine {
 
   private resize = () => {
     if (this.disposed || !this.canvas.parentElement) return;
-    const { clientWidth: width, clientHeight: height } = this.canvas.parentElement;
+    const { clientWidth: width, clientHeight: height } =
+      this.canvas.parentElement;
     const mobile = width < 650;
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, mobile ? 1.4 : 1.75));
+    this.renderer.setPixelRatio(
+      Math.min(window.devicePixelRatio || 1, mobile ? 1.4 : 1.75),
+    );
     this.renderer.setSize(Math.max(width, 1), Math.max(height, 1), false);
     this.camera.aspect = Math.max(width, 1) / Math.max(height, 1);
     this.camera.fov = mobile ? 39 : 34;
@@ -675,11 +820,19 @@ export class ProductBookEngine {
     const bounds = this.canvas.getBoundingClientRect();
     if (!bounds.width || !bounds.height) return false;
     this.pointer.set(
-      THREE.MathUtils.clamp(((event.clientX - bounds.left) / bounds.width) * 2 - 1, -1, 1),
-      THREE.MathUtils.clamp(-((event.clientY - bounds.top) / bounds.height) * 2 + 1, -1, 1),
+      THREE.MathUtils.clamp(
+        ((event.clientX - bounds.left) / bounds.width) * 2 - 1,
+        -1,
+        1,
+      ),
+      THREE.MathUtils.clamp(
+        -((event.clientY - bounds.top) / bounds.height) * 2 + 1,
+        -1,
+        1,
+      ),
     );
     return true;
-  };
+  }
 
   private getPageHit(event: PointerEvent): PageHit | null {
     if (!this.getPointerCoordinates(event)) return null;
@@ -722,11 +875,30 @@ export class ProductBookEngine {
     this.callbacks.onBookHover(hovered);
   }
 
+  private syncPageDepth() {
+    const count = this.pageModels.length;
+    this.pageModels.forEach((page, index) => {
+      const turned = THREE.MathUtils.clamp(
+        -page.pivot.rotation.y / Math.PI,
+        0,
+        1,
+      );
+      const rightZ = (count - 1 - index) * 0.002;
+      const leftZ = index * 0.002;
+      page.pivot.position.z =
+        BOOK_DEPTH / 2 -
+        COVER_THICKNESS -
+        0.011 +
+        THREE.MathUtils.lerp(rightZ, leftZ, turned);
+    });
+  }
+
   private applyTurnPose() {
     if (!this.turn) return;
-    const eased = this.turn.progress < 0.5
-      ? 4 * this.turn.progress ** 3
-      : 1 - (-2 * this.turn.progress + 2) ** 3 / 2;
+    const eased =
+      this.turn.progress < 0.5
+        ? 4 * this.turn.progress ** 3
+        : 1 - (-2 * this.turn.progress + 2) ** 3 / 2;
     const initial = this.turn.direction === 1 ? 0 : -Math.PI;
     const final = this.turn.direction === 1 ? -Math.PI : 0;
     const page = this.pageModels[this.turn.page];
@@ -735,11 +907,7 @@ export class ProductBookEngine {
       Math.sin(Math.PI * this.turn.progress),
       this.turn.direction,
     );
-    page.pivot.rotation.y = THREE.MathUtils.lerp(
-      initial,
-      final,
-      eased,
-    );
+    page.pivot.rotation.y = THREE.MathUtils.lerp(initial, final, eased);
   }
 
   private applyPageCurl(page: PageModel, progress: number, direction: 1 | -1) {
@@ -752,10 +920,12 @@ export class ProductBookEngine {
         1,
       );
       const vertical = (page.basePositions[offset + 1] / PAGE_HEIGHT) * 2;
-      const gutterDip = -0.005 * Math.exp(-across * 7);
-      const edgeRoll = 0.014 * across ** 5;
-      const cornerLift = 0.004 * vertical ** 2 * Math.sin(Math.PI * across);
-      const turningCurl = direction * progress *
+      const gutterDip = 0;
+      const edgeRoll = 0.002 * across ** 5;
+      const cornerLift = 0.001 * vertical ** 2 * Math.sin(Math.PI * across);
+      const turningCurl =
+        direction *
+        progress *
         (0.13 * Math.sin(Math.PI * across) + 0.08 * across ** 2) *
         (0.8 + 0.2 * Math.abs(vertical));
       position.setZ(
@@ -810,7 +980,12 @@ export class ProductBookEngine {
   };
 
   private onPointerUp = (event: PointerEvent) => {
-    if (!this.pageDrag || this.pageDrag.pointerId !== event.pointerId || !this.turn) return;
+    if (
+      !this.pageDrag ||
+      this.pageDrag.pointerId !== event.pointerId ||
+      !this.turn
+    )
+      return;
     event.preventDefault();
     event.stopImmediatePropagation();
     this.turn.dragging = false;
@@ -821,7 +996,12 @@ export class ProductBookEngine {
   };
 
   private onPointerCancel = (event: PointerEvent) => {
-    if (!this.pageDrag || this.pageDrag.pointerId !== event.pointerId || !this.turn) return;
+    if (
+      !this.pageDrag ||
+      this.pageDrag.pointerId !== event.pointerId ||
+      !this.turn
+    )
+      return;
     this.turn.dragging = false;
     this.turn.settleTo = 0;
     this.pageDrag = null;
@@ -832,7 +1012,8 @@ export class ProductBookEngine {
   private onPointerMove = (event: PointerEvent) => {
     if (this.pageDrag && this.turn) {
       const bounds = this.canvas.getBoundingClientRect();
-      const movement = (event.clientX - this.pageDrag.startX) * -this.pageDrag.direction;
+      const movement =
+        (event.clientX - this.pageDrag.startX) * -this.pageDrag.direction;
       this.turn.progress = THREE.MathUtils.clamp(
         movement / Math.max(bounds.width * 0.28, 1),
         0,
@@ -902,8 +1083,7 @@ export class ProductBookEngine {
     if (!this.turn || this.closingPages || this.turn.dragging) return;
     const speed = this.reducedMotion.matches ? 20 : 2.4;
     this.turn.progress = THREE.MathUtils.clamp(
-      this.turn.progress +
-        delta * speed * (this.turn.settleTo === 1 ? 1 : -1),
+      this.turn.progress + delta * speed * (this.turn.settleTo === 1 ? 1 : -1),
       0,
       1,
     );
@@ -927,7 +1107,8 @@ export class ProductBookEngine {
       1,
       this.closeProgress + delta / (this.reducedMotion.matches ? 0.06 : 0.46),
     );
-    const eased = this.closeProgress * this.closeProgress * (3 - 2 * this.closeProgress);
+    const eased =
+      this.closeProgress * this.closeProgress * (3 - 2 * this.closeProgress);
     this.pageModels.forEach((page, index) => {
       page.pivot.rotation.y = this.closeStartRotations[index] * (1 - eased);
       this.applyPageCurl(
@@ -955,10 +1136,19 @@ export class ProductBookEngine {
     this.frame = requestAnimationFrame(this.animate);
     const delta = Math.min(Math.max((time - this.lastTime) / 1000, 0), 0.05);
     this.lastTime = time;
-    this.entryProgress = Math.min(1, this.entryProgress + delta / ENTRY_DURATION);
+    this.entryProgress = Math.min(
+      1,
+      this.entryProgress + delta / ENTRY_DURATION,
+    );
     const entryEase = 1 - (1 - this.entryProgress) ** 3;
-    this.openProgress = damp(this.openProgress, this.targetOpen, this.reducedMotion.matches ? 60 : 5.2, delta);
+    this.openProgress = damp(
+      this.openProgress,
+      this.targetOpen,
+      this.reducedMotion.matches ? 60 : 5.2,
+      delta,
+    );
     const open = this.openProgress;
+    if (this.spineBoard) this.spineBoard.visible = open < 0.3;
     const hoverTarget = this.targetOpen === 0 && this.bookHovered ? 1 : 0;
     this.hoverCoverProgress = damp(
       this.hoverCoverProgress,
@@ -968,30 +1158,55 @@ export class ProductBookEngine {
     );
     this.frontCoverPivot.rotation.y =
       -open * Math.PI - this.hoverCoverProgress * HOVER_COVER_ANGLE;
-    const floatAmount = this.reducedMotion.matches ? 0 : Math.sin(time * 0.00065) * 0.07;
+    const floatAmount = this.reducedMotion.matches
+      ? 0
+      : Math.sin(time * 0.00065) * 0.07;
     this.bookRoot.position.y = ENTRY_START_Y * (1 - entryEase) + floatAmount;
     if (!this.manualInspection) {
       const motionScale = this.reducedMotion.matches ? 0 : 1;
-      this.cursorRotationY = damp(this.cursorRotationY, this.cursorX * 0.16 * motionScale, 5.5, delta);
-      this.cursorRotationX = damp(this.cursorRotationX, -this.cursorY * 0.075 * motionScale, 5.5, delta);
+      this.cursorRotationY = damp(
+        this.cursorRotationY,
+        this.cursorX * 0.16 * motionScale,
+        5.5,
+        delta,
+      );
+      this.cursorRotationX = damp(
+        this.cursorRotationX,
+        -this.cursorY * 0.075 * motionScale,
+        5.5,
+        delta,
+      );
     }
-    this.cursorGroup.rotation.set(this.cursorRotationX, this.cursorRotationY, 0);
+    this.cursorGroup.rotation.set(
+      this.cursorRotationX,
+      this.cursorRotationY,
+      0,
+    );
     if (!this.manualInspection) {
       const idleYaw = this.reducedMotion.matches
         ? 0
         : Math.sin(time * 0.0003) * 0.065;
-      this.bookRoot.rotation.y = 0.4 + idleYaw;
+      this.bookRoot.rotation.y =
+        THREE.MathUtils.lerp(0.4, 0.03, open) + idleYaw;
+      this.bookRoot.rotation.z = THREE.MathUtils.lerp(Math.PI / 24, 0, open);
     }
     if (this.transitioning) {
-      this.camera.position.lerpVectors(this.closedCameraPosition, this.openCameraPosition, open);
+      this.camera.position.lerpVectors(
+        this.closedCameraPosition,
+        this.openCameraPosition,
+        open,
+      );
       this.controls.target.lerpVectors(
         this.targetCamera,
         this.openCameraTarget,
         open,
       );
     }
+
+    this.controls.enableRotate = this.targetOpen < 0.5;
     this.controls.update();
     this.updateClosingPages(delta);
+    this.syncPageDepth();
     this.updateTurn(delta);
     if (
       this.transitioning &&
@@ -1026,14 +1241,21 @@ export class ProductBookEngine {
     this.canvas.removeEventListener("pointerleave", this.onPointerLeave);
     this.canvas.removeEventListener("pointerdown", this.onPointerDown, true);
     this.canvas.removeEventListener("pointerup", this.onPointerUp, true);
-    this.canvas.removeEventListener("pointercancel", this.onPointerCancel, true);
+    this.canvas.removeEventListener(
+      "pointercancel",
+      this.onPointerCancel,
+      true,
+    );
     this.controls.dispose();
     const geometries = new Set<THREE.BufferGeometry>();
     const materials = new Set<THREE.Material>();
     this.scene.traverse((object) => {
       if (!(object instanceof THREE.Mesh)) return;
       geometries.add(object.geometry);
-      (Array.isArray(object.material) ? object.material : [object.material]).forEach((material) => materials.add(material));
+      (Array.isArray(object.material)
+        ? object.material
+        : [object.material]
+      ).forEach((material) => materials.add(material));
     });
     geometries.forEach((geometry) => geometry.dispose());
     materials.forEach((material) => material.dispose());
