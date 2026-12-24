@@ -33,7 +33,8 @@ export default function App() {
         <Route path="/books/:slug/excerpt" element={<BookExcerpt />} />
         <Route path="/books/:slug" element={<BookDetail />} />
         <Route path="/reviews" element={<Navigate to="/blog" replace />} />
-        <Route path="/blog" element={<Blog />} />
+        <Route path="/press" element={<Blog />} />
+        <Route path="/blog" element={<Navigate to="/press" replace />} />
         <Route path="/privacy-policy" element={<PrivacyPolicy />} />
       </Routes>
       <Footer />

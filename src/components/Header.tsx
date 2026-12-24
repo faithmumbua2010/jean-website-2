@@ -60,12 +60,12 @@ export default function Header() {
             Books
           </Link>
           <Link
-            to="/blog"
+            to="/press"
             className={`rounded px-3 py-2 transition-colors hover:text-[#9E3722] ${
               isDarkPage ? "text-white" : "text-foreground"
             }`}
           >
-            Blog
+            Press
           </Link>
         </div>
 
@@ -132,13 +132,13 @@ export default function Header() {
               Books
             </Link>
             <Link
-              to="/blog"
+              to="/press"
               onClick={closeMenu}
               className={`rounded px-3 py-3 hover:bg-input ${
                 isDarkPage ? "text-white hover:bg-white/10" : "text-foreground"
               }`}
             >
-              Blog
+              Press
             </Link>
             <Link
               to="/get-the-books"

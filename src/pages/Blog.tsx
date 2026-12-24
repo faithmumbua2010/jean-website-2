@@ -9,6 +9,33 @@ const stories: {
   href: string;
 }[] = [
   {
+    title: "How international students are spending Christmas",
+    description:
+      "Jean D’amour Ruvahafi discusses international students finding community, connection and a place to belong over the holiday season.",
+    source: "CBC Radio · The Morning Edition",
+    image: "/images/press-cbc-holiday-host.jpg",
+    imageAlt: "Jean D’amour Ruvahafi and his Laurier Holiday Host family",
+    href: "https://www.cbc.ca/listen/live-radio/1-104-the-morning-edition-k-w/clip/16256848-how-international-students-spending-christmas",
+  },
+  {
+    title: "How this Laurier international student found “a place to call home”",
+    description:
+      "Through Laurier’s Holiday Host program, Jean D’amour Ruvahafi found a second home in Canada and a genuine Canadian Christmas.",
+    source: "CBC News",
+    image: "/images/press-cbc-holiday-host.jpg",
+    imageAlt: "Jean D’amour Ruvahafi featured in a CBC News holiday story",
+    href: "https://www.cbc.ca/news/canada/kitchener-waterloo/wilfrid-laurier-university-holiday-host-program-home-9.7467913",
+  },
+  {
+    title: "This Laurier program creates a Canadian Christmas",
+    description:
+      "Laurier’s Holiday Host program connects international students with university staff and their families for skating, decorating and shared holiday meals.",
+    source: "CBC News",
+    image: "/images/press-cbc-canadian-christmas.jpg",
+    imageAlt: "Jean D’amour Ruvahafi sharing his Laurier Holiday Host experience",
+    href: "https://www.cbc.ca/player/play/video/9.7465604",
+  },
+  {
     title: "Sharing his survival story",
     description:
       "After applying for scholarships through a student refugee program, Jean D’amour M. Ruvahafi is now studying Health Sciences at Laurier.",
