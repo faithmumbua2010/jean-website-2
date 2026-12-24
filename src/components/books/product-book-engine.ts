@@ -15,6 +15,8 @@ type PageModel = {
 type PageHit = {
   index: number;
   localX: number;
+  uv?: THREE.Vector2;
+  face?: number;
 };
 
 type PageTurn = {
@@ -64,6 +66,56 @@ function createTexture(
   texture.magFilter = THREE.LinearFilter;
   texture.generateMipmaps = true;
   return texture;
+}
+
+function createUnlockPageTexture(book: Book, renderer: THREE.WebGLRenderer) {
+  const canvas = document.createElement("canvas");
+  canvas.width = 1024;
+  canvas.height = 1450;
+  const context = canvas.getContext("2d");
+  if (!context) throw new Error("Could not create the unlock page texture.");
+  context.fillStyle = "#fffdf8";
+  context.fillRect(0, 0, canvas.width, canvas.height);
+  const shade = context.createLinearGradient(0, 0, 400, 0);
+  shade.addColorStop(0, "rgba(50,38,24,0.34)");
+  shade.addColorStop(0.06, "rgba(50,38,24,0.2)");
+  shade.addColorStop(0.3, "rgba(50,38,24,0.08)");
+  shade.addColorStop(0.65, "rgba(50,38,24,0.025)");
+  shade.addColorStop(1, "rgba(50,38,24,0)");
+  context.fillStyle = shade;
+  context.fillRect(0, 0, 400, canvas.height);
+  const centerX = 540;
+  context.textAlign = "center";
+  context.fillStyle = "#8a7a62";
+  context.font = "600 26px Arial, sans-serif";
+  context.fillText("E N D   O F   P R E V I E W", centerX, 520);
+  context.fillStyle = "#2b2622";
+  context.font = "600 70px Georgia, serif";
+  context.fillText("Unlock the rest", centerX, 640);
+  context.fillText("of the story", centerX, 725);
+  context.fillStyle = "rgba(43,38,34,0.35)";
+  context.fillRect(centerX - 60, 775, 120, 3);
+  context.fillStyle = "#4a433b";
+  context.font = "italic 34px Georgia, serif";
+  const lines = [
+    "You have read the opening pages.",
+    "The journey continues in the full book,",
+    "available now on Amazon.",
+  ];
+  lines.forEach((line, i) => context.fillText(line, centerX, 850 + i * 52));
+  const buttonWidth = 520;
+  const buttonX = centerX - buttonWidth / 2;
+  context.fillStyle = "#2b2622";
+  context.beginPath();
+  context.roundRect(buttonX, 1040, buttonWidth, 96, 48);
+  context.fill();
+  context.fillStyle = "#fffdf8";
+  context.font = "600 32px Arial, sans-serif";
+  context.fillText("Get the full book", centerX, 1099);
+  context.fillStyle = "#8a7a62";
+  context.font = "600 22px Arial, sans-serif";
+  context.fillText(book.publicationInfo.toUpperCase(), centerX, 1330, 820);
+  return createTexture(canvas, renderer);
 }
 
 function wrapText(
@@ -352,6 +404,10 @@ export class ProductBookEngine {
   private bookHovered = false;
   private manualInspection = false;
   private disposed = false;
+  private amazonPress: number | null = null;
+  private magnifier = false;
+  private lens?: HTMLDivElement;
+  private pageImageSizes = new Map<string, { w: number; h: number }>();
   private spineBoard?: THREE.Mesh;
 
   constructor(
@@ -582,13 +638,13 @@ export class ProductBookEngine {
     group.add(backArtwork);
 
     const spine = new THREE.Mesh(
-         new RoundedBoxGeometry(
-      0.03,
-      BOOK_HEIGHT - 0.004,
-      BOOK_DEPTH + COVER_THICKNESS * 2 - 0.004,
-      3,
-      0.004,
-    ),
+      new RoundedBoxGeometry(
+        0.03,
+        BOOK_HEIGHT - 0.004,
+        BOOK_DEPTH + COVER_THICKNESS * 2 - 0.004,
+        3,
+        0.004,
+      ),
       new THREE.MeshPhysicalMaterial({
         color: this.book.spineColor,
         roughness: 0.84,
@@ -728,9 +784,12 @@ export class ProductBookEngine {
 
   private createPages(group: THREE.Group) {
     this.pages.forEach((page, index) => {
-      const front = page.image
-        ? createPdfPageTexture(page, this.renderer, "right")
-        : createReadingPageTexture(page, index, this.renderer);
+      const front =
+        page.eyebrow === "End of preview"
+          ? createUnlockPageTexture(this.book, this.renderer)
+          : page.image
+            ? createPdfPageTexture(page, this.renderer, "right")
+            : createReadingPageTexture(page, index, this.renderer);
       const reverse = page.backImage
         ? createPdfPageTexture(
             { ...page, image: page.backImage },
@@ -834,6 +893,60 @@ export class ProductBookEngine {
     return true;
   }
 
+  setMagnifier(on: boolean) {
+    this.magnifier = on;
+    if (!on) this.hideLens();
+    this.canvas.style.cursor = on ? "crosshair" : "default";
+  }
+
+  private hideLens() {
+    if (this.lens) this.lens.style.display = "none";
+  }
+
+  private updateLens(event: PointerEvent) {
+    const hit = this.getPageHit(event);
+    const page = hit ? this.pages[hit.index] : undefined;
+    const image = page
+      ? hit?.face === 4
+        ? page.image
+        : page.backImage
+      : undefined;
+    const parent = this.canvas.parentElement;
+    if (!hit || !hit.uv || !image || !parent) {
+      this.hideLens();
+      return;
+    }
+    if (!this.lens) {
+      this.lens = document.createElement("div");
+      this.lens.className = "product-book-3d__lens";
+      parent.appendChild(this.lens);
+    }
+    let size = this.pageImageSizes.get(image);
+    if (!size) {
+      const probe = new Image();
+      probe.onload = () =>
+        this.pageImageSizes.set(image, {
+          w: probe.naturalWidth,
+          h: probe.naturalHeight,
+        });
+      probe.src = image;
+      size = { w: 2550, h: 3300 };
+    }
+        const lensSize = this.lens.offsetWidth || 300;
+    const cropFracH = Math.min(1, (0.84 * size.w * (2900 / 2048)) / size.h);
+    const fracX = 0.08 + 0.84 * hit.uv.x;
+    const fracY = (1 - cropFracH) / 2 + (1 - hit.uv.y) * cropFracH;
+    const bgW = lensSize / (0.65 * 0.84);
+    const bgH = bgW * (size.h / size.w);
+    const bounds = parent.getBoundingClientRect();
+    this.lens.style.display = "block";
+    this.lens.style.left = `${event.clientX - bounds.left}px`;
+    this.lens.style.top = `${event.clientY - bounds.top}px`;
+    this.lens.style.backgroundImage = `url("${image}")`;
+    this.lens.style.backgroundSize = `${bgW}px ${bgH}px`;
+    this.lens.style.backgroundPosition = `${lensSize / 2 - fracX * bgW}px ${lensSize / 2 - fracY * bgH}px`;
+  }
+
   private getPageHit(event: PointerEvent): PageHit | null {
     if (!this.getPointerCoordinates(event)) return null;
     this.scene.updateMatrixWorld(true);
@@ -848,7 +961,12 @@ export class ProductBookEngine {
     const index = this.pageModels.findIndex(({ mesh }) => mesh === hit.object);
     if (index < 0) return null;
     const localPoint = this.bookRoot.worldToLocal(hit.point.clone());
-    return { index, localX: localPoint.x };
+    return {
+      index,
+      localX: localPoint.x,
+      uv: hit.uv,
+      face: hit.face?.materialIndex,
+    };
   }
 
   private pageDirectionForHit(hit: PageHit): 1 | -1 | null {
@@ -954,8 +1072,30 @@ export class ProductBookEngine {
     ) {
       return;
     }
+
+    if (this.magnifier) {
+      this.updateLens(event);
+      return;
+    }
     const hit = this.getPageHit(event);
     const direction = hit && this.pageDirectionForHit(hit);
+    if (
+      hit &&
+      !direction &&
+      hit.index === this.pages.length - 1 &&
+      this.currentPage === hit.index &&
+      hit.localX > -BOOK_WIDTH / 2 &&
+      hit.uv &&
+      hit.uv.x > 0.27 &&
+      hit.uv.x < 0.79 &&
+      hit.uv.y > 0.21 &&
+      hit.uv.y < 0.29
+    ) {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      this.amazonPress = event.pointerId;
+      return;
+    }
     if (!hit || !direction) return;
 
     event.preventDefault();
@@ -980,6 +1120,15 @@ export class ProductBookEngine {
   };
 
   private onPointerUp = (event: PointerEvent) => {
+    if (this.magnifier && event.pointerType === "touch") this.hideLens();
+
+    if (this.amazonPress !== null && this.amazonPress === event.pointerId) {
+      this.amazonPress = null;
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      window.open(this.book.amazonUrl, "_blank", "noopener,noreferrer");
+      return;
+    }
     if (
       !this.pageDrag ||
       this.pageDrag.pointerId !== event.pointerId ||
@@ -989,7 +1138,8 @@ export class ProductBookEngine {
     event.preventDefault();
     event.stopImmediatePropagation();
     this.turn.dragging = false;
-    this.turn.settleTo = this.turn.progress >= 0.38 ? 1 : 0;
+    const moved = Math.abs(event.clientX - this.pageDrag.startX);
+    this.turn.settleTo = moved < 8 || this.turn.progress >= 0.38 ? 1 : 0;
     this.pageDrag = null;
     this.manualInspection = false;
     this.canvas.style.cursor = "grab";
@@ -1010,6 +1160,16 @@ export class ProductBookEngine {
   };
 
   private onPointerMove = (event: PointerEvent) => {
+    if (
+      this.magnifier &&
+      this.targetOpen >= 0.9 &&
+      !this.transitioning &&
+      !this.turn
+    ) {
+      this.updateLens(event);
+      return;
+    }
+
     if (this.pageDrag && this.turn) {
       const bounds = this.canvas.getBoundingClientRect();
       const movement =
@@ -1066,6 +1226,7 @@ export class ProductBookEngine {
   };
 
   private onPointerLeave = (event: PointerEvent) => {
+    this.hideLens();
     this.cursorX = 0;
     this.cursorY = 0;
     const nextTarget = event.relatedTarget;
@@ -1261,6 +1422,7 @@ export class ProductBookEngine {
     materials.forEach((material) => material.dispose());
     this.textures.forEach((texture) => texture.dispose());
     this.renderer.dispose();
+    this.lens?.remove();
     this.canvas.remove();
   }
 }
