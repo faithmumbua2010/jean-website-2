@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { BookOpen, ChevronLeft, ChevronRight, X } from "lucide-react";
+import { BookOpen, ChevronLeft, ChevronRight, X, ZoomIn } from "lucide-react";
 import type { Book } from "@/data/books";
 import { ProductBookEngine } from "@/components/books/product-book-engine";
 
@@ -12,11 +12,14 @@ export default function ProductBook3D({ book }: ProductBook3DProps) {
   const engineRef = useRef<ProductBookEngine | null>(null);
   const [isOpen, setIsOpen] = useState(false);
   const [page, setPage] = useState(0);
-  const [pageCount, setPageCount] = useState(book.readingPages?.length ?? book.synopsis.length);
+  const [pageCount, setPageCount] = useState(
+    book.readingPages?.length ?? book.synopsis.length,
+  );
   const [fallback, setFallback] = useState(false);
   const [isTransitioning, setIsTransitioning] = useState(false);
   const [isTurningPage, setIsTurningPage] = useState(false);
   const [isBookHovered, setIsBookHovered] = useState(false);
+  const [magnifier, setMagnifier] = useState(false);
 
   useEffect(() => {
     const container = containerRef.current;
@@ -45,16 +48,25 @@ export default function ProductBook3D({ book }: ProductBook3DProps) {
     engineRef.current?.setOpen(true);
   };
 
+  const toggleMagnifier = () => {
+    const next = !magnifier;
+    setMagnifier(next);
+    engineRef.current?.setMagnifier(next);
+  };
+
   const closeBook = () => {
+    setMagnifier(false);
+    engineRef.current?.setMagnifier(false);
     setIsOpen(false);
     engineRef.current?.setOpen(false);
   };
 
-  const landscapeClass = book.slug === "the-boy-who-refused-to-die"
-    ? "product-book-3d--misty-horizon"
-    : book.slug === "the-unburied-dreams-of-belonging"
-      ? "product-book-3d--unburied-horizon"
-      : "";
+  const landscapeClass =
+    book.slug === "the-boy-who-refused-to-die"
+      ? "product-book-3d--misty-horizon"
+      : book.slug === "the-unburied-dreams-of-belonging"
+        ? "product-book-3d--unburied-horizon"
+        : "";
 
   return (
     <div
@@ -65,7 +77,11 @@ export default function ProductBook3D({ book }: ProductBook3DProps) {
     >
       <div className="product-book-3d__atmosphere" aria-hidden="true" />
       {fallback ? (
-        <img className="product-book-3d__fallback" src={book.cover} alt={`${book.title} book cover`} />
+        <img
+          className="product-book-3d__fallback"
+          src={book.cover}
+          alt={`${book.title} book cover`}
+        />
       ) : !isOpen ? (
         <button
           type="button"
@@ -77,15 +93,48 @@ export default function ProductBook3D({ book }: ProductBook3DProps) {
           Open book
         </button>
       ) : (
-        <div className="product-book-3d__reader-controls" aria-label="Book reader controls">
-          <button type="button" aria-label="Previous page" disabled={page === 0 || isTransitioning || isTurningPage} onClick={() => engineRef.current?.previousPage()}>
+        <div
+          className="product-book-3d__reader-controls"
+          aria-label="Book reader controls"
+        >
+          <button
+            type="button"
+            aria-label="Previous page"
+            disabled={page === 0 || isTransitioning || isTurningPage}
+            onClick={() => engineRef.current?.previousPage()}
+          >
             <ChevronLeft className="size-4" aria-hidden="true" />
           </button>
-          <span>{String(page + 1).padStart(2, "0")} <i>/</i> {String(pageCount).padStart(2, "0")}</span>
-          <button type="button" aria-label="Next page" disabled={page >= pageCount - 1 || isTransitioning || isTurningPage} onClick={() => engineRef.current?.nextPage()}>
+          <span>
+            {String(page + 1).padStart(2, "0")} <i>/</i>{" "}
+            {String(pageCount).padStart(2, "0")}
+          </span>
+          <button
+            type="button"
+            aria-label="Next page"
+            disabled={page >= pageCount - 1 || isTransitioning || isTurningPage}
+            onClick={() => engineRef.current?.nextPage()}
+          >
             <ChevronRight className="size-4" aria-hidden="true" />
           </button>
-          <button type="button" className="product-book-3d__close" disabled={isTransitioning} onClick={closeBook}>
+
+          <button
+            type="button"
+            className={`product-book-3d__lens-toggle${magnifier ? " is-active" : ""}`}
+            aria-label="Toggle magnifier"
+            aria-pressed={magnifier}
+            disabled={isTransitioning}
+            onClick={toggleMagnifier}
+          >
+            <ZoomIn className="size-4" aria-hidden="true" />
+          </button>
+
+          <button
+            type="button"
+            className="product-book-3d__close"
+            disabled={isTransitioning}
+            onClick={closeBook}
+          >
             <X className="size-3.5" aria-hidden="true" />
             Close
           </button>
