@@ -2,6 +2,7 @@ import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 import { cropCoverWrapTexture } from "@/components/books/cover-textures";
+import { createUnburiedSpineTexture } from "@/components/books/spine-textures";
 import type { Book, ReadingPage } from "@/data/books";
 
 type PageModel = {
@@ -47,6 +48,12 @@ const COVER_THICKNESS = 0.008;
 const PAGE_WIDTH = BOOK_WIDTH - 0.07;
 const PAGE_HEIGHT = BOOK_HEIGHT - 0.05;
 const PAGE_THICKNESS = 0.008;
+const PAGE_SEGMENTS_X = 48;
+const PAGE_SEGMENTS_Y = 24;
+// How tightly the page rolls while turning (higher = tighter curl).
+const CURL_STRENGTH = 2.2;
+// How much further the bottom corner leads than the top one (0 = straight roll).
+const CURL_CORNER_BIAS = 0.45;
 const HOVER_COVER_ANGLE = 0.16;
 const ENTRY_DURATION = 0.48;
 const ENTRY_START_Y = -1.05;
@@ -757,11 +764,15 @@ export class ProductBookEngine {
           coverWrap.back,
           this.renderer,
         );
-        const spine = cropCoverWrapTexture(
-          source,
-          coverWrap.spine,
-          this.renderer,
-        );
+        const spine =
+          this.book.slug === "the-unburied-dreams-of-belonging"
+            ? createUnburiedSpineTexture(
+                this.book,
+                source.image as HTMLImageElement,
+                (BOOK_DEPTH - 0.05) / (BOOK_HEIGHT - 0.1),
+                this.renderer,
+              )
+            : cropCoverWrapTexture(source, coverWrap.spine, this.renderer);
         frontMaterial.map = front;
         backMaterial.map = back;
         spineMaterial.map = spine;
@@ -813,9 +824,17 @@ export class ProductBookEngine {
         PAGE_WIDTH,
         PAGE_HEIGHT,
         PAGE_THICKNESS,
-        48,
-        24,
+        PAGE_SEGMENTS_X,
+        PAGE_SEGMENTS_Y,
         1,
+      );
+      // Per-vertex shade, used to darken the fold while the page curls.
+      geometry.setAttribute(
+        "color",
+        new THREE.BufferAttribute(
+          new Float32Array(geometry.getAttribute("position").count * 3).fill(1),
+          3,
+        ),
       );
       const basePositions = new Float32Array(
         geometry.getAttribute("position").array,
@@ -844,6 +863,18 @@ export class ProductBookEngine {
           emissiveIntensity: 0.8,
         }),
       ]);
+
+      for (const material of sheet.material.slice(4)) {
+        const face = material as THREE.MeshStandardMaterial;
+        face.vertexColors = true;
+        face.onBeforeCompile = (shader) => {
+          shader.fragmentShader = shader.fragmentShader.replace(
+            "#include <emissivemap_fragment>",
+            "#include <emissivemap_fragment>\n\ttotalEmissiveRadiance *= vColor.rgb;",
+          );
+        };
+      }
+
       sheet.position.x = PAGE_WIDTH / 2;
       sheet.castShadow = true;
       sheet.receiveShadow = true;
@@ -932,7 +963,7 @@ export class ProductBookEngine {
       probe.src = image;
       size = { w: 2550, h: 3300 };
     }
-        const lensSize = this.lens.offsetWidth || 300;
+    const lensSize = this.lens.offsetWidth || 300;
     const cropFracH = Math.min(1, (0.84 * size.w * (2900 / 2048)) / size.h);
     const fracX = 0.08 + 0.84 * hit.uv.x;
     const fracY = (1 - cropFracH) / 2 + (1 - hit.uv.y) * cropFracH;
@@ -1020,16 +1051,54 @@ export class ProductBookEngine {
     const initial = this.turn.direction === 1 ? 0 : -Math.PI;
     const final = this.turn.direction === 1 ? -Math.PI : 0;
     const page = this.pageModels[this.turn.page];
+    page.pivot.rotation.y = THREE.MathUtils.lerp(initial, final, eased);
     this.applyPageCurl(
       page,
       Math.sin(Math.PI * this.turn.progress),
       this.turn.direction,
     );
-    page.pivot.rotation.y = THREE.MathUtils.lerp(initial, final, eased);
   }
 
+  // Bends the sheet into a rolling curl. `progress` is the amount of bend
+  // (0 = flat). The pivot's rotation must already be set for this frame.
   private applyPageCurl(page: PageModel, progress: number, direction: 1 | -1) {
     const position = page.mesh.geometry.getAttribute("position");
+    const color = page.mesh.geometry.getAttribute("color");
+    const turnAngle = -page.pivot.rotation.y;
+    const step = PAGE_WIDTH / PAGE_SEGMENTS_X;
+
+    // Angle of the paper at distance u from the spine, measured from the
+    // right-hand page (0) to the left-hand page (PI). The free edge runs ahead
+    // of the spine, and clamping stops it passing through either page stack.
+    const angleAt = (u: number, vertical: number) =>
+      THREE.MathUtils.clamp(
+        turnAngle +
+          direction *
+            progress *
+            CURL_STRENGTH *
+            (1 - CURL_CORNER_BIAS * vertical) *
+            (u * u - 0.3),
+        0,
+        Math.PI,
+      );
+
+    // Walk each row outwards from the spine so the paper never stretches.
+    const rows = Array.from({ length: PAGE_SEGMENTS_Y + 1 }, (_, row) => {
+      const vertical = (row / PAGE_SEGMENTS_Y) * 2 - 1;
+      let x = 0;
+      let z = 0;
+      return Array.from({ length: PAGE_SEGMENTS_X + 1 }, (_, column) => {
+        if (column > 0) {
+          const middle = (column - 0.5) / PAGE_SEGMENTS_X;
+          const bend = angleAt(middle, vertical) - turnAngle;
+          x += Math.cos(bend) * step;
+          z += Math.sin(bend) * step;
+        }
+        const angle = angleAt(column / PAGE_SEGMENTS_X, vertical);
+        return { x, z, angle };
+      });
+    });
+
     for (let index = 0; index < position.count; index += 1) {
       const offset = index * 3;
       const across = THREE.MathUtils.clamp(
@@ -1038,24 +1107,29 @@ export class ProductBookEngine {
         1,
       );
       const vertical = (page.basePositions[offset + 1] / PAGE_HEIGHT) * 2;
-      const gutterDip = 0;
+      const point =
+        rows[Math.round(((vertical + 1) / 2) * PAGE_SEGMENTS_Y)][
+          Math.round(across * PAGE_SEGMENTS_X)
+        ];
+      const bend = point.angle - turnAngle;
+      const thickness = page.basePositions[offset + 2];
       const edgeRoll = 0.002 * across ** 5;
       const cornerLift = 0.001 * vertical ** 2 * Math.sin(Math.PI * across);
-      const turningCurl =
-        direction *
-        progress *
-        (0.13 * Math.sin(Math.PI * across) + 0.08 * across ** 2) *
-        (0.8 + 0.2 * Math.abs(vertical));
+      // Keeps the turning sheet just clear of the pages underneath it.
+      const lift = 0.03 * progress * Math.min(1, across * 6);
+      position.setX(
+        index,
+        point.x - PAGE_WIDTH / 2 - Math.sin(bend) * thickness,
+      );
       position.setZ(
         index,
-        page.basePositions[offset + 2] +
-          gutterDip +
-          edgeRoll +
-          cornerLift +
-          turningCurl,
+        point.z + Math.cos(bend) * thickness + edgeRoll + cornerLift + lift,
       );
+      const shade = 1 - 0.3 * progress * Math.sin(point.angle);
+      color.setXYZ(index, shade, shade, shade);
     }
     position.needsUpdate = true;
+    color.needsUpdate = true;
     page.mesh.geometry.computeVertexNormals();
     page.mesh.geometry.computeBoundingSphere();
     page.curlProgress = progress;
@@ -1242,7 +1316,7 @@ export class ProductBookEngine {
 
   private updateTurn(delta: number) {
     if (!this.turn || this.closingPages || this.turn.dragging) return;
-    const speed = this.reducedMotion.matches ? 20 : 2.4;
+    const speed = this.reducedMotion.matches ? 20 : 1.25;
     this.turn.progress = THREE.MathUtils.clamp(
       this.turn.progress + delta * speed * (this.turn.settleTo === 1 ? 1 : -1),
       0,
