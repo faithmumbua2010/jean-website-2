@@ -9,15 +9,6 @@ const stories: {
   href: string;
 }[] = [
   {
-    title: "How international students are spending Christmas",
-    description:
-      "Jean D’amour Ruvahafi discusses international students finding community, connection and a place to belong over the holiday season.",
-    source: "CBC Radio · The Morning Edition",
-    image: "/images/press-cbc-holiday-host.jpg",
-    imageAlt: "Jean D’amour Ruvahafi and his Laurier Holiday Host family",
-    href: "https://www.cbc.ca/listen/live-radio/1-104-the-morning-edition-k-w/clip/16256848-how-international-students-spending-christmas",
-  },
-  {
     title: "How this Laurier international student found “a place to call home”",
     description:
       "Through Laurier’s Holiday Host program, Jean D’amour Ruvahafi found a second home in Canada and a genuine Canadian Christmas.",
