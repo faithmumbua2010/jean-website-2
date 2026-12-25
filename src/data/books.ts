@@ -87,7 +87,7 @@ export const books: Book[] = [
       front: { x: 0.512, y: 0, width: 0.488, height: 1 },
     },
     jacketColor: "#51483a",
-    spineColor: "#51483a",
+    spineColor: "#0f0d0c",
     inkColor: "#f3ead7",
     amazonUrl: "https://amazon.ca/dp/B0FSZ1KQ1F",
     readingPages: [
@@ -127,8 +127,8 @@ export const books: Book[] = [
       source: publicImage("unburied-dreams-full-wrap.jpeg"),
       // This supplied artwork is likewise a complete back / spine / front
       // jacket, so all visible surfaces retain the original design.
-      back: { x: 0, y: 0, width: 0.472, height: 1 },
-      spine: { x: 0.472, y: 0, width: 0.038, height: 1 },
+      back: { x: 0, y: 0, width: 0.485, height: 1 },
+      spine: { x: 0.485, y: 0, width: 0.025, height: 1 },
       front: { x: 0.51, y: 0, width: 0.49, height: 1 },
     },
     jacketColor: "#775036",

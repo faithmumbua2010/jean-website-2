@@ -2,6 +2,7 @@ import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 import { cropCoverWrapTexture } from "@/components/books/cover-textures";
+import { createUnburiedSpineTexture } from "@/components/books/spine-textures";
 import type { Book } from "@/data/books";
 
 export type BookshelfMode = "browse" | "focusing" | "inspect" | "returning";
@@ -127,7 +128,12 @@ function makeFrontArtwork(
         ink: book.inkColor,
       }
     : MYSTERY_PALETTE;
-  const gradient = context.createLinearGradient(0, 0, canvas.width, canvas.height);
+  const gradient = context.createLinearGradient(
+    0,
+    0,
+    canvas.width,
+    canvas.height,
+  );
   gradient.addColorStop(0, colors.jacket);
   gradient.addColorStop(1, colors.spine);
   context.fillStyle = gradient;
@@ -144,7 +150,11 @@ function makeFrontArtwork(
     context.font = "220px Georgia, serif";
     context.fillText("?", canvas.width / 2, canvas.height * 0.53);
     context.font = "bold 30px Georgia, serif";
-    context.fillText("A NEW STORY AWAITS", canvas.width / 2, canvas.height * 0.86);
+    context.fillText(
+      "A NEW STORY AWAITS",
+      canvas.width / 2,
+      canvas.height * 0.86,
+    );
   } else {
     context.font = "bold 29px Georgia, serif";
     context.fillText("JEAN D'AMOUR PRESS", canvas.width / 2, 136);
@@ -190,15 +200,7 @@ function makeBackArtwork(
   context.fillStyle = colors.ink;
   context.textAlign = "left";
   context.font = "bold 48px Georgia, serif";
-  drawWrappedText(
-    context,
-    book?.title ?? "Coming soon",
-    104,
-    192,
-    816,
-    58,
-    3,
-  );
+  drawWrappedText(context, book?.title ?? "Coming soon", 104, 192, 816, 58, 3);
   context.font = "34px Georgia, serif";
   drawWrappedText(
     context,
@@ -225,8 +227,7 @@ function makeSpineArtwork(
   const canvas = document.createElement("canvas");
   canvas.height = 1536;
   canvas.width = Math.round(
-    canvas.height *
-      ((dimensions.depth - 0.035) / (dimensions.height - 0.08)),
+    canvas.height * ((dimensions.depth - 0.035) / (dimensions.height - 0.08)),
   );
   const context = canvas.getContext("2d");
   if (!context) throw new Error("Could not create book spine artwork.");
@@ -311,9 +312,7 @@ function makeWoodTexture(renderer: THREE.WebGLRenderer) {
   for (let index = 0; index < 36; index += 1) {
     const y = index * 7 + Math.sin(index * 2.3) * 3;
     context.strokeStyle =
-      index % 4 === 0
-        ? "rgba(228, 185, 137, 0.22)"
-        : "rgba(54, 35, 23, 0.12)";
+      index % 4 === 0 ? "rgba(228, 185, 137, 0.22)" : "rgba(54, 35, 23, 0.12)";
     context.lineWidth = index % 4 === 0 ? 2 : 1;
     context.beginPath();
     context.moveTo(0, y);
@@ -328,7 +327,9 @@ function fitCoverTexture(
   targetAspect: number,
   renderer: THREE.WebGLRenderer,
 ) {
-  const image = texture.image as { width?: number; height?: number } | undefined;
+  const image = texture.image as
+    | { width?: number; height?: number }
+    | undefined;
   if (!image?.width || !image.height) return;
 
   texture.colorSpace = THREE.SRGBColorSpace;
@@ -536,14 +537,16 @@ export class BookshelfEngine {
       spineWidths +
       widestCoverExtra +
       BOOK_DISPLAY_GAP * Math.max(0, this.models.length - 1);
-    const rowWidth = displayOrder.reduce(
-      (total, model) =>
-        total +
-        (model === activeModel
-          ? model.dimensions.width
-          : model.dimensions.depth),
-      0,
-    ) + BOOK_DISPLAY_GAP * Math.max(0, displayOrder.length - 1);
+    const rowWidth =
+      displayOrder.reduce(
+        (total, model) =>
+          total +
+          (model === activeModel
+            ? model.dimensions.width
+            : model.dimensions.depth),
+        0,
+      ) +
+      BOOK_DISPLAY_GAP * Math.max(0, displayOrder.length - 1);
     let cursor = -rowWidth / 2;
 
     displayOrder.forEach((model) => {
@@ -556,9 +559,7 @@ export class BookshelfEngine {
 
       model.homePosition.set(x, model.dimensions.height / 2, 0);
       model.homeYaw = selected ? 0 : Math.PI / 2;
-      model.homeQuaternion.setFromEuler(
-        new THREE.Euler(0, model.homeYaw, 0),
-      );
+      model.homeQuaternion.setFromEuler(new THREE.Euler(0, model.homeYaw, 0));
 
       if (snap) {
         model.group.position.copy(model.homePosition);
@@ -734,7 +735,7 @@ export class BookshelfEngine {
       spineArtworkMaterial,
     );
     spineArtwork.name = "spine-artwork";
-    spineArtwork.position.x = -width / 2 - 0.004;
+    spineArtwork.position.x = -width / 2 - 0.017;
     spineArtwork.rotation.y = -Math.PI / 2;
     idleGroup.add(spineArtwork);
 
@@ -758,17 +759,29 @@ export class BookshelfEngine {
               book.coverWrap.back,
               this.renderer,
             );
-            const spine = cropCoverWrapTexture(
-              texture,
-              book.coverWrap.spine,
-              this.renderer,
-            );
+            const spine =
+              book.slug === "the-unburied-dreams-of-belonging"
+                ? createUnburiedSpineTexture(
+                    book,
+                    texture.image as HTMLImageElement,
+                    (dimensions.depth - 0.035) / (dimensions.height - 0.08),
+                    this.renderer,
+                  )
+                : cropCoverWrapTexture(
+                    texture,
+                    book.coverWrap.spine,
+                    this.renderer,
+                  );
             frontMaterial.map = front;
             backMaterial.map = back;
             spineArtworkMaterial.map = spine;
             textures.push(texture, front, back, spine);
           } else {
-            fitCoverTexture(texture, artworkWidth / artworkHeight, this.renderer);
+            fitCoverTexture(
+              texture,
+              artworkWidth / artworkHeight,
+              this.renderer,
+            );
             frontMaterial.map = texture;
             textures.push(texture);
           }
@@ -921,9 +934,7 @@ export class BookshelfEngine {
     const height = Math.max(1, this.container.clientHeight);
     const mobile = width < 700;
     const dprCap = mobile ? 1.4 : 1.75;
-    this.renderer.setPixelRatio(
-      Math.min(window.devicePixelRatio || 1, dprCap),
-    );
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, dprCap));
     this.renderer.setSize(width, height, false);
     this.camera.aspect = width / height;
     this.camera.fov = mobile ? 35 : width < 1000 ? 33 : 31;
@@ -939,9 +950,9 @@ export class BookshelfEngine {
     const shelfFrameWidth =
       this.shelfWidth + (mobile ? 1.4 : SHELF_EXTENSION + 0.8);
     const horizontalDistance =
-      shelfFrameWidth /
-      (2 * Math.tan(horizontalFov / 2));
-    const browseDistance = Math.max(verticalDistance, horizontalDistance) * 1.08;
+      shelfFrameWidth / (2 * Math.tan(horizontalFov / 2));
+    const browseDistance =
+      Math.max(verticalDistance, horizontalDistance) * 1.08;
     this.homeCameraTarget.set(0, this.maxBookHeight * 0.49, 0);
     this.homeCameraPosition.set(
       0,
@@ -997,7 +1008,11 @@ export class BookshelfEngine {
 
   private handlePointerDown = (event: PointerEvent) => {
     if (this.mode !== "browse") return;
-    this.pointerStart = { id: event.pointerId, x: event.clientX, y: event.clientY };
+    this.pointerStart = {
+      id: event.pointerId,
+      x: event.clientX,
+      y: event.clientY,
+    };
   };
 
   private handlePointerUp = (event: PointerEvent) => {
@@ -1031,10 +1046,7 @@ export class BookshelfEngine {
 
   private handleWindowKeyDown = (event: KeyboardEvent) => {
     if (event.key === "Escape") this.returnToShelf();
-    if (
-      (event.key === "r" || event.key === "R") &&
-      this.mode === "inspect"
-    ) {
+    if ((event.key === "r" || event.key === "R") && this.mode === "inspect") {
       this.controls.reset();
     }
   };
@@ -1136,7 +1148,10 @@ export class BookshelfEngine {
         delta / (this.reducedMotion ? 0.08 : FOCUS_SECONDS),
     );
     const progress = easeInOutCubic(this.transitionProgress);
-    const focusedPosition = this.getFocusPosition(model, this.focusBookPosition);
+    const focusedPosition = this.getFocusPosition(
+      model,
+      this.focusBookPosition,
+    );
     // Pull clear of the shelf first, then slide into the centre. A straight
     // diagonal can visually cut through an adjacent book on a full shelf.
     const pullForward = phaseProgress(progress, 0, 0.36);
@@ -1215,7 +1230,8 @@ export class BookshelfEngine {
     const model = this.models[this.selectedIndex];
     this.transitionProgress = Math.min(
       1,
-      this.transitionProgress + delta / (this.reducedMotion ? 0.08 : RETURN_SECONDS),
+      this.transitionProgress +
+        delta / (this.reducedMotion ? 0.08 : RETURN_SECONDS),
     );
     const progress = easeInOutCubic(this.transitionProgress);
     // Reverse the clearance path: move across while in front of the shelf,
@@ -1276,7 +1292,10 @@ export class BookshelfEngine {
   private animate = (timestamp: number) => {
     if (this.isDisposed) return;
     this.frameId = requestAnimationFrame(this.animate);
-    const delta = Math.min(Math.max((timestamp - this.lastTimestamp) / 1000, 0), 0.05);
+    const delta = Math.min(
+      Math.max((timestamp - this.lastTimestamp) / 1000, 0),
+      0.05,
+    );
     this.lastTimestamp = timestamp;
 
     if (this.mode === "browse") {
